@@ -43,6 +43,8 @@ import java.util.Locale
 /** What Book's panels and its built-in windows (Settings, Widgets) ask of the running desktop. */
 internal interface BookHost {
     val controls: PlasmaSystemControls
+    /** Runs a shell command with Dextop's privileged access; blocks. Null when it could not run. */
+    fun shell(command: String): String?
     fun background(work: () -> Unit)
     fun openBookSettings(page: String? = null)
     fun openWidgetGallery()

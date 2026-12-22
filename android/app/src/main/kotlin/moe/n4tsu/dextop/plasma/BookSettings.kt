@@ -191,7 +191,7 @@ internal class BookSettingsContent(
                                 "widgets" -> WidgetsPage()
                                 "windows" -> WindowsPage()
                                 "experimental" -> ExperimentalPage()
-                                "ottodex" -> OttoDex.Page(context) { tick++ }
+                                "ottodex" -> OttoDex.Page(context, host) { tick++ }
                                 else -> AboutPage()
                             }
                         }

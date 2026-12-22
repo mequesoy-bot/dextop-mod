@@ -3019,6 +3019,8 @@ internal abstract class CompositedWindowShell(
     override fun isActive(window: V2Window) = window.id == activeId
 
     override fun activate(window: V2Window) {
+        // An application was chosen: the keyboard leaves Book's windows.
+        if (bookFocus) setBookFocus(false)
         dismissPopup()
         hideTooltip()
         if (window.minimized) {
@@ -4175,6 +4177,8 @@ internal abstract class CompositedWindowShell(
 
     // region Book host
     override val controls: PlasmaSystemControls get() = systemControls
+    override fun shell(command: String): String? = host.privilegedCommand(
+        "sh", "-c", "timeout 30 sh -c \"\$0\" 2>&1 | head -c 100000; true", command)
     override fun background(work: () -> Unit) = systemExecutor.execute { runCatching(work).onFailure { host.log("Book: ${it.message}") } }
     override fun closePanel() = dismissPopup()
     override fun settings(): PlasmaSettings = settings
@@ -4184,6 +4188,7 @@ internal abstract class CompositedWindowShell(
     override fun setBookFocus(wanted: Boolean) {
         if (bookFocus == wanted) return
         bookFocus = wanted
+        if (wanted) { val shellDisplay = displayId; runCatching { wmExecutor.execute { bridge.focusDisplay(shellDisplay) } } }
         // passiveShellFocus decides in updateShellFocus; elsewhere the overlay is always focusable.
         updateShellFocus()
     }
@@ -4688,6 +4693,8 @@ internal abstract class CompositedWindowShell(
                 return true
             }
         }
+        // A Book window (terminal, settings) was clicked last: the keys are its own.
+        if (bookFocus && popup == null) return false
         if (shellTextInputActive() || popup != null) {
             // Kickoff/KRunner may not hold focus yet; type into their field.
             val field = kickoff?.search ?: krunner?.search ?: overviewSearch

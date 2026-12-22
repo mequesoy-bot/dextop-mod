@@ -96,7 +96,8 @@ internal object OttoDex {
     }
 
     @Composable
-    fun Page(context: Context, changed: () -> Unit) {
+    fun Page(context: Context, host: BookHost, changed: () -> Unit) {
+        var backup by remember { mutableStateOf("") }
         val colors = MaterialTheme.colorScheme
         var map by remember { mutableStateOf(remaps(context)) }
         var waiting by remember { mutableStateOf(false) }
@@ -117,6 +118,22 @@ internal object OttoDex {
                 }, shape, summary = "Una sola barra abajo", symbol = "dock_to_bottom")
             }))
             Text("Pantalla completa: Ctrl + Alt + F. El mismo atajo devuelve las barras.", color = colors.onSurface)
+            Row {
+                TextButton(onClick = { host.background {
+                    val result = OttoBackup.export(context, host)
+                    Handler(Looper.getMainLooper()).post { backup = result }
+                } }) { Text("Exportar ajustes") }
+                TextButton(onClick = { host.background {
+                    val result = OttoBackup.import(context, host)
+                    Handler(Looper.getMainLooper()).post {
+                        backup = result
+                        map = remaps(context)
+                        bar = BookStore.flag(context, WINDOWS_BAR, true)
+                        changed()
+                    }
+                } }) { Text("Importar ajustes") }
+            }
+            if (backup.isNotEmpty()) Text(backup, color = colors.primary)
             Text("Mapear teclas", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
             map.forEach { (key, to) ->
                 Row {

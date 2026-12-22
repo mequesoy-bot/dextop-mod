@@ -401,6 +401,7 @@ internal class BookUi(
     /** Media and Do Not Disturb change without a broadcast Dextop receives; they are read every few seconds. */
     private val poll = object : Runnable {
         override fun run() {
+            host.background { OttoTasks.reenableExpired(context, host) }
             host.background {
                 val media = runCatching { host.controls.nowPlaying() }.getOrNull()
                 val art = if (media == null) null else runCatching { mediaArt(media.packageName) }.getOrNull()
@@ -887,6 +888,8 @@ internal class BookUi(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp, if (windowsBar) Alignment.Start else Alignment.CenterHorizontally)) {
                 LauncherButton()
+                OttoButton("terminal")
+                OttoButton("tasks")
                 VerticalDivider(Modifier.height(24.dp).padding(horizontal = 8.dp), color = colors.outlineVariant)
                 val pinned = tasks.filter { it.pinned }
                 val others = tasks.filter { !it.pinned }
@@ -1678,10 +1681,59 @@ internal class BookUi(
 
     val hasWindows: Boolean get() = bookWindows.any { !it.minimized }
 
-    private fun windowTitle(kind: String) =
-        if (kind == "settings") tr("uiDextopBookSettings") else tr("uiWidgets")
+    private fun windowTitle(kind: String) = when (kind) {
+        "settings" -> tr("uiDextopBookSettings")
+        "terminal" -> "Terminal ADB"
+        "tasks" -> "Administrador de tareas"
+        else -> tr("uiWidgets")
+    }
 
-    private fun windowSymbol(kind: String) = if (kind == "settings") "settings" else "widgets"
+    private fun windowSymbol(kind: String) = when (kind) {
+        "settings" -> "settings"
+        "terminal", "tasks" -> "" // drawn by OttoIcon
+        else -> "widgets"
+    }
+
+    @Composable
+    private fun OttoIcon(kind: String, tint: Color, size: Dp) {
+        val path = remember(kind) {
+            androidx.core.graphics.PathParser.createPathFromPathData(if (kind == "terminal")
+                // Android's head.
+                "M5,11h14v-1c0,-2.32 -1.14,-4.36 -2.88,-5.63l2.1,-2.1 -0.82,-0.83 -2.3,2.31C14.16,3.28 13.12,3 12,3s-2.16,0.28 -3.09,0.75L6.6,1.44l-0.82,0.83 2.1,2.1C6.14,5.64 5,7.68 5,10zM9,7a1,1 0,1 1,0 2a1,1 0,1 1,0 -2zM15,7a1,1 0,1 1,0 2a1,1 0,1 1,0 -2zM5,12v4c0,3.87 3.13,7 7,7s7,-3.13 7,-7v-4z"
+            else "M3,13h4v8H3zM10,3h4v18h-4zM17,8h4v13h-4z")
+        }
+        val paint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
+        androidx.compose.foundation.Canvas(Modifier.size(size)) {
+            paint.color = tint.toArgb()
+            drawIntoCanvas { canvas ->
+                val native = canvas.nativeCanvas
+                native.save()
+                native.scale(this.size.width / 24f, this.size.height / 24f)
+                native.drawPath(path, paint)
+                native.restore()
+            }
+        }
+    }
+
+    /** The taskbar buttons of the terminal and the task manager. */
+    @Composable
+    private fun OttoButton(kind: String) {
+        val colors = MaterialTheme.colorScheme
+        val window = bookWindows.firstOrNull { it.kind == kind }
+        val active = window != null && !window.minimized && bookWindows.lastOrNull() === window
+        var anchor = RectF()
+        Box(
+            Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
+                .background(if (window != null) colors.onSurface.copy(alpha = if (active) .16f else .08f) else Color.Transparent)
+                .onScreen { anchor = it; window?.dockIcon = it }
+                .pointerButtons(onHover = { if (it) showTooltip(windowTitle(kind), anchor) else hideTooltip() })
+                .clickable {
+                    hideTooltip()
+                    if (window != null && active) minimizeWindow(window) else openWindow(kind)
+                },
+            contentAlignment = Alignment.Center,
+        ) { OttoIcon(kind, colors.onSurface, 26.dp) }
+    }
 
     @Composable
     private fun BookWindows() {
@@ -1764,7 +1816,8 @@ internal class BookUi(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Box(Modifier.size(24.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
-                            Sym(windowSymbol(window.kind), colors.onPrimary, 16.dp, filled = true)
+                            if (window.kind == "terminal" || window.kind == "tasks") OttoIcon(window.kind, colors.onPrimary, 16.dp)
+                            else Sym(windowSymbol(window.kind), colors.onPrimary, 16.dp, filled = true)
                         }
                         Text(windowTitle(window.kind), style = MaterialTheme.typography.titleSmall,
                             color = if (active) colors.onSurface else colors.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -1774,7 +1827,12 @@ internal class BookUi(
                         BookIconButton("close", { closeWindow(window) }, size = 32.dp, tint = colors.onSurfaceVariant)
                     }
                     Box(Modifier.fillMaxSize()) {
-                        if (window.kind == "settings") settingsContent.Content() else picker.Content()
+                        when (window.kind) {
+                            "settings" -> settingsContent.Content()
+                            "terminal" -> OttoTerminal.Content(host)
+                            "tasks" -> OttoTasks.Content(context, host)
+                            else -> picker.Content()
+                        }
                     }
                 }
             }
@@ -1818,7 +1876,7 @@ internal class BookUi(
     @Composable
     private fun DockBookWindows() {
         val colors = MaterialTheme.colorScheme
-        bookWindows.forEach { window ->
+        bookWindows.filter { it.kind != "terminal" && it.kind != "tasks" }.forEach { window ->
             var hovered by remember { mutableStateOf(false) }
             val active = !window.minimized && bookWindows.lastOrNull() === window
             var anchor = RectF()
