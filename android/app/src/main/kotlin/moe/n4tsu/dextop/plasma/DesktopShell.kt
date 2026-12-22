@@ -11,6 +11,7 @@ internal interface DesktopShell {
     fun showHome(): Boolean = false
     fun onVolumeChanged() {}
     fun handleKey(event: android.view.KeyEvent): Boolean
+    fun isInjected(event: android.view.KeyEvent): Boolean = false
     fun onWindowsChanged()
     fun onDisplayResized(newWidth: Int, newHeight: Int)
     fun reloadSettings()

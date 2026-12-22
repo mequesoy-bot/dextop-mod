@@ -2803,7 +2803,11 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
             if (event.action == KeyEvent.ACTION_DOWN) plasmaShell?.onVolumeChanged()
             return true
         }
-        return plasmaShell?.handleKey(event) == true || forwardKeyEvent(event)
+        if (moe.n4tsu.dextop.plasma.OttoDex.consumeCapture(event)) return true
+        // Keys the shell injected come back through here and must not be remapped twice.
+        val mapped = if (!active || plasmaShell?.isInjected(event) == true) event
+            else moe.n4tsu.dextop.plasma.OttoDex.remap(this, event)
+        return plasmaShell?.handleKey(mapped) == true || forwardKeyEvent(mapped)
     }
 
     private fun applyCarCompanionKeyFilter() {

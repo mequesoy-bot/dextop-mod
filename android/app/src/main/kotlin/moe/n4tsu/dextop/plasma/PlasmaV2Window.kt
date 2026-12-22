@@ -82,6 +82,7 @@ internal interface V2WindowHost {
     fun resize(window: V2Window, rawX: Float, rawY: Float)
     fun endResize(window: V2Window)
     fun toggleMaximize(window: V2Window)
+    fun toggleFullScreen(window: V2Window) {}
     fun minimize(window: V2Window)
     fun close(window: V2Window)
     fun showWindowMenu(window: V2Window, rawX: Float, rawY: Float)
@@ -182,11 +183,14 @@ internal class V2Window(
     var linuxWindowIcon: android.graphics.drawable.Drawable? = null
     var linuxClientDecorated = false
     var linuxFullscreen = false
+    var ottoFull = false
+    var ottoWasMaximized = false
+    var ottoRestore: Rect? = null
     var linuxFullscreenRestore: Rect? = null
     var linuxMoveResize = -1
     /** Physical host coordinates of the press that initiated a client drag. */
     var linuxPressPosition: android.graphics.PointF? = null
-    fun decorationHeight(titleHeight: Int) = if (linuxClientDecorated || linuxFullscreen) 0 else titleHeight
+    fun decorationHeight(titleHeight: Int) = if (linuxClientDecorated || linuxFullscreen || ottoFull) 0 else titleHeight
     /** When Dextop last moved or resized the X window, to tell its own ConfigureNotify from the client's. */
     var linuxConfiguredAt = 0L
 
@@ -592,7 +596,7 @@ internal class V2WindowView(
 
     fun refreshDecorations() {
         content.isOpaque = window.linuxXid == 0
-        titleBar.visibility = if (window.linuxClientDecorated || window.linuxFullscreen) View.GONE else View.VISIBLE
+        titleBar.visibility = if (window.linuxClientDecorated || window.linuxFullscreen || window.ottoFull) View.GONE else View.VISIBLE
         chrome.clipToOutline = !window.linuxFullscreen && (!window.linuxClientDecorated || clientCorners != null)
         if (window.linuxClientDecorated) scheduleCornerProbe()
         chrome.setBackgroundColor(if (window.linuxFullscreen) android.graphics.Color.BLACK
@@ -760,10 +764,12 @@ internal class V2TitleBar(
     private val host: V2WindowHost,
     private val window: V2Window,
 ) : View(context) {
-    private enum class Button { BACK, MINIMIZE, MAXIMIZE, CLOSE }
+    private enum class Button { BACK, FULL, MINIMIZE, MAXIMIZE, CLOSE }
 
     /** The buttons this window shows: Back only for Android applications. */
-    private val buttons get() = Button.entries.filter { it != Button.BACK || host.hasBackButton(window) }
+    private val buttons get() = Button.entries.filter {
+        (it != Button.BACK || host.hasBackButton(window)) && (it != Button.FULL || host.bookStyle)
+    }
 
     private val density = resources.displayMetrics.density
     private fun dp(value: Float) = value * density
@@ -776,6 +782,8 @@ internal class V2TitleBar(
         Button.MAXIMIZE to GlyphDrawable(Glyph.MAXIMIZE, 0, 1.5f),
         Button.CLOSE to GlyphDrawable(Glyph.CLOSE, 0, 1.5f),
         Button.BACK to GlyphDrawable(Glyph.BACK, 0, 1.5f),
+        // Only Book shows it, and Book draws its own glyphs.
+        Button.FULL to GlyphDrawable(Glyph.MAXIMIZE, 0, 1.5f),
     )
     private val restoreGlyph = GlyphDrawable(Glyph.RESTORE, 0, 1.4f)
     private var hovered: Button? = null
@@ -819,7 +827,7 @@ internal class V2TitleBar(
         val book = host.bookStyle
         val size = dp(if (book) 32f else 20f)
         val gap = dp(if (book) 4f else 6f)
-        val index = when (button) { Button.CLOSE -> 0; Button.MAXIMIZE -> 1; Button.MINIMIZE -> 2; Button.BACK -> 3 }
+        val index = when (button) { Button.CLOSE -> 0; Button.MAXIMIZE -> 1; Button.MINIMIZE -> 2; Button.FULL -> 3; Button.BACK -> 4 }
         val cx = width - dp(if (book) 10f else 7f) - size / 2f - index * (size + gap)
         val cy = height / 2f
         return RectF(cx - size / 2f, cy - size / 2f, cx + size / 2f, cy + size / 2f)
@@ -926,6 +934,17 @@ internal class V2TitleBar(
         path.lineTo(15.5f, 15.5f)
         canvas.drawPath(path, restoreStroke)
     }
+    /** Four corners pointing outwards, on the 24-unit grid. */
+    private fun drawFullScreen(canvas: Canvas) {
+        restoreStroke.color = bookGlyph.color
+        path.reset()
+        path.moveTo(5f, 9.5f); path.lineTo(5f, 5f); path.lineTo(9.5f, 5f)
+        path.moveTo(14.5f, 5f); path.lineTo(19f, 5f); path.lineTo(19f, 9.5f)
+        path.moveTo(19f, 14.5f); path.lineTo(19f, 19f); path.lineTo(14.5f, 19f)
+        path.moveTo(9.5f, 19f); path.lineTo(5f, 19f); path.lineTo(5f, 14.5f)
+        canvas.drawPath(path, restoreStroke)
+    }
+
     /** Right edge of Book's icon, name and chevron, which open the window menu. */
     private var menuRight = 0f
 
@@ -963,6 +982,7 @@ internal class V2TitleBar(
             val tiled = window.maximized || window.tile != TileZone.NONE
             val name = when (button) {
                 Button.BACK -> "arrow_back"
+                Button.FULL -> null
                 Button.MINIMIZE -> "remove"
                 Button.MAXIMIZE -> if (tiled) null else "crop_square"
                 Button.CLOSE -> "close"
@@ -972,7 +992,7 @@ internal class V2TitleBar(
             canvas.translate(r.centerX() - size / 2f, r.centerY() - size / 2f)
             canvas.scale(size / 24f, size / 24f)
             if (name != null) GlyphPainter.symbolPath(name, false)?.let { canvas.drawPath(it, bookGlyph) }
-            else drawRestore(canvas)
+            else if (button == Button.FULL) drawFullScreen(canvas) else drawRestore(canvas)
             canvas.restore()
         }
     }
@@ -1026,6 +1046,7 @@ internal class V2TitleBar(
                         Button.BACK -> host.goBack(window)
                         Button.MINIMIZE -> host.minimize(window)
                         Button.MAXIMIZE -> host.toggleMaximize(window)
+                        Button.FULL -> host.toggleFullScreen(window)
                         Button.CLOSE -> host.close(window)
                     }
                     dragging -> host.endMove(window, event.rawX, event.rawY)

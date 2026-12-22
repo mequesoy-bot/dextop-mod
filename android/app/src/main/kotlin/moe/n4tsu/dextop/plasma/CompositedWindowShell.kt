@@ -2809,7 +2809,8 @@ internal abstract class CompositedWindowShell(
     private fun onAnotherScreen(x: Int, y: Int) = outputs.any { it.contains(x, y) }
 
     /** Where [window] maximizes and tiles: its own screen's work area. */
-    private fun workAreaFor(window: V2Window): Rect = if (autoMode) workArea() else workAreaOf(outputOf(window.frame))
+    private fun workAreaFor(window: V2Window): Rect = if (autoMode) workArea()
+        else if (window.ottoFull) Rect(outputOf(window.frame)) else workAreaOf(outputOf(window.frame))
 
     override fun setOutputs(outputs: List<Rect>) {
         this.outputs = outputs.map(::Rect)
@@ -3179,6 +3180,7 @@ internal abstract class CompositedWindowShell(
     override fun toggleMaximize(window: V2Window) {
         if (autoMode) return
         if (window.linuxFullscreen) return
+        if (window.ottoFull) { toggleOttoFull(window); return }
         if (window.maximized) {
             val target = window.restoreFrame ?: smartPlacement()
             window.maximized = false
@@ -3210,6 +3212,7 @@ internal abstract class CompositedWindowShell(
             }
             return
         }
+        if (window.ottoFull) toggleOttoFull(window)
         if (!window.maximized && window.tile == TileZone.NONE) window.restoreFrame = Rect(window.frame)
         window.maximized = false
         window.tile = zone
@@ -4246,6 +4249,8 @@ internal abstract class CompositedWindowShell(
     override fun primaryArea(): Rect = Rect(primaryOutput())
     override fun notifications(): List<DextopNotification> = NotificationCenter.all()
 
+    override fun ottoFullActive() = windows.any { it.id == activeId && it.ottoFull && !it.minimized }
+
     override fun dockCovered(): Boolean {
         val output = primaryOutput()
         val strip = output.bottom - dp(64)
@@ -4531,6 +4536,35 @@ internal abstract class CompositedWindowShell(
      */
     private val injectedKeys = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Long, Boolean>())
 
+    override fun isInjected(event: KeyEvent) = keySignature(event) in injectedKeys
+
+    /** OttoDex full screen: no title bar and no taskbar for [window]. */
+    override fun toggleFullScreen(window: V2Window) = toggleOttoFull(window)
+
+    override fun exitOttoFull() {
+        windows.firstOrNull { it.id == activeId && it.ottoFull }?.let(::toggleOttoFull)
+    }
+
+    private fun toggleOttoFull(window: V2Window) {
+        if (autoMode || window.linuxFullscreen) return
+        if (!window.ottoFull) {
+            window.ottoRestore = Rect(window.frame)
+            window.ottoWasMaximized = window.maximized
+            window.ottoFull = true
+            window.maximized = true
+            window.view.titleBar.visibility = View.GONE
+        } else {
+            window.ottoFull = false
+            window.maximized = window.ottoWasMaximized
+            window.view.titleBar.visibility = if (window.linuxClientDecorated) View.GONE else View.VISIBLE
+        }
+        val target = if (window.maximized) workAreaFor(window) else window.ottoRestore ?: smartPlacement()
+        setFrame(window, target, resizeDisplay = true)
+        syncLinuxWindowState(window)
+        activate(window)
+        bookUi?.refresh()
+    }
+
     private fun keySignature(event: KeyEvent): Long =
         (event.eventTime shl 24) xor (event.downTime shl 8) xor (event.keyCode.toLong() shl 2) xor event.action.toLong()
 
@@ -4599,6 +4633,10 @@ internal abstract class CompositedWindowShell(
             // Every key combination goes to the active window, Linux or Android,
             // exactly as typed. Plasma only reacts to the Meta (Dextop) key.
             val handled = when {
+                ctrl && alt && code == KeyEvent.KEYCODE_F -> {
+                    if (event.repeatCount == 0) active?.let(::toggleOttoFull)
+                    true
+                }
                 ((ctrl && alt && code == KeyEvent.KEYCODE_FORWARD_DEL) ||
                     (meta && code == KeyEvent.KEYCODE_ESCAPE)) && active?.view?.content?.hasPointerCapture() == true -> {
                     active.linuxManualCapture = false

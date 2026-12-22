@@ -134,6 +134,8 @@ import kotlin.math.roundToInt
 internal interface BookChrome {
     /** Opens (or, when it is open, closes) one of Book's panels next to [anchor]. */
     fun openBookPanel(kind: String, anchor: RectF)
+    fun ottoFullActive(): Boolean
+    fun exitOttoFull()
     /** The first screen, which has the bars, the taskbar and the desktop. */
     fun primaryArea(): Rect
     /** A shown window reaches into the taskbar's strip (an auto-hiding taskbar then hides). */
@@ -260,7 +262,10 @@ internal class BookUi(
     })
 
     /** No top bar: the clock and system icons live in the taskbar. */
-    val topInset: Int get() = 0
+    val topInset: Int get() = if (windowsBar) 0 else (TOP_BAR.value * density).toInt()
+    private var windowsBar by mutableStateOf(BookStore.flag(context, OttoDex.WINDOWS_BAR, true))
+    private var ottoFull by mutableStateOf(false)
+    private var statusBar: View? = null
     /** The taskbar's height, kept free for windows unless it hides on its own. */
     val bottomInset: Int get() = if (alwaysShowTaskbar) dockHeight else 0
     private val dockHeight: Int get() = (DOCK.value * density).toInt()
@@ -293,6 +298,12 @@ internal class BookUi(
         windowLayer = compose { BookWindows() }.also {
             root.addView(it, root.indexOfChild(windowsLayerView) + 1, FrameLayout.LayoutParams(-1, -1))
         }
+        statusBar = compose { StatusBar() }.also {
+            root.addView(it, FrameLayout.LayoutParams(-1, (TOP_BAR.value * density).toInt(), android.view.Gravity.TOP or android.view.Gravity.START))
+        }
+        // In full screen, pointing at the top centre offers the way back.
+        root.addView(compose { ExitFullScreen() }, FrameLayout.LayoutParams(-2, -2,
+            android.view.Gravity.TOP or android.view.Gravity.CENTER_HORIZONTAL))
         // The taskbar spans its screen; the holder is that screen's width.
         dockHolder = FrameLayout(context).also { holder ->
             holder.clipChildren = false
@@ -319,6 +330,12 @@ internal class BookUi(
     /** On an extended desktop: the bars and the taskbar belong to [output] (the first screen). */
     fun place(output: Rect) {
         area = Rect(output)
+        (statusBar?.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
+            params.width = output.width()
+            params.leftMargin = output.left
+            params.topMargin = output.top
+            statusBar?.layoutParams = params
+        }
         listOfNotNull(dockHolder, revealStrip).forEach { view ->
             (view.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
                 params.width = output.width()
@@ -344,6 +361,7 @@ internal class BookUi(
         notifications = chrome.notifications()
         area = chrome.primaryArea()
         dockCovered = chrome.dockCovered()
+        ottoFull = chrome.ottoFullActive()
         BookLive.battery = tray.battery
         BookLive.charging = tray.charging
     }
@@ -369,7 +387,9 @@ internal class BookUi(
         shortcuts = BookStore.shortcuts(context)
         widgets = BookStore.widgets(context)
         settingsContent.changed()
-        if (wasAlways != alwaysShowTaskbar) onInsetsChanged?.invoke()
+        val wasWindowsBar = windowsBar
+        windowsBar = BookStore.flag(context, OttoDex.WINDOWS_BAR, true)
+        if (wasAlways != alwaysShowTaskbar || wasWindowsBar != windowsBar) onInsetsChanged?.invoke()
         // The experimental desktop folder was switched on or off.
         val folder = BookStore.flag(context, BookStore.LINUX_DESKTOP_FOLDER, false)
         if (folder != linuxFolderOn) { linuxFolderOn = folder; refreshLinuxDesktop() }
@@ -617,7 +637,115 @@ internal class BookUi(
     }
     // endregion
 
+    @Composable
+    private fun ExitFullScreen() {
+        if (!ottoFull) return
+        var revealed by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(revealed) {
+            if (revealed) { kotlinx.coroutines.delay(3_000L); revealed = false }
+        }
+        val colors = MaterialTheme.colorScheme
+        if (revealed) {
+            Box(Modifier.padding(top = 6.dp).clip(CircleShape).background(colors.surfaceContainerHigh)
+                .clickable { revealed = false; chrome.exitOttoFull() }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Text("Salir de pantalla completa", style = MaterialTheme.typography.labelLarge, color = colors.onSurface)
+            }
+        } else {
+            Box(Modifier.width(160.dp).height(8.dp)
+                .pointerButtons(onHover = { if (it) revealed = true })
+                .clickable { revealed = true })
+        }
+    }
+
     // region system tray
+
+    @Composable
+    private fun StatusBar() {
+        if (!shown || windowsBar || ottoFull) return
+        val now = rememberNow()
+        // Over the wallpaper: light text with a soft shadow.
+        val style = MaterialTheme.typography.labelLarge.copy(color = Color.White,
+            shadow = Shadow(Color(0x80000000), Offset(0f, 1f), 4f))
+        var clock = RectF()
+        var bell = RectF()
+        var status = RectF()
+        var live = RectF()
+        val colors = MaterialTheme.colorScheme
+        Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.clip(CircleShape)
+                    .background(if (openPanel == "clock") Color.White.copy(alpha = .18f) else Color.Transparent)
+                    .onScreen { clock = it }
+                    .clickable { chrome.openBookPanel("clock", clock) }
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(DateFormat.getTimeFormat(context).format(now), style = style)
+                Text(DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMd"), now).toString(), style = style)
+            }
+            val apps = notifications.distinctBy { it.owner }.take(3)
+            if (notificationIcons && apps.isNotEmpty()) {
+                var anchor = RectF()
+                Row(Modifier.clip(CircleShape).onScreen { anchor = it }.clickable { chrome.openBookPanel("notifications", anchor) }
+                    .padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    apps.forEach { item ->
+                        if (item.icon != null) DrawableIcon(item.icon, 16.dp) else Sym("notifications", Color.White, 16.dp)
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            val media = BookLive.media
+            AnimatedVisibility(liveActivity && media != null, enter = fadeIn() + expandHorizontally(), exit = fadeOut() + shrinkHorizontally()) {
+                Row(
+                    Modifier.padding(end = 6.dp).height(28.dp).widthIn(max = 240.dp).clip(CircleShape)
+                        .background(Color(0xE6101418))
+                        .onScreen { live = it }
+                        .clickable { chrome.openBookPanel("media", live) }
+                        .padding(start = 4.dp, end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(Modifier.size(20.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
+                        val art = BookLive.mediaArt
+                        val icon = BookLive.mediaIcon
+                        when {
+                            art != null -> Image(remember(art) { art.asImageBitmap() }, null, Modifier.size(20.dp),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            icon != null -> DrawableIcon(icon, 20.dp)
+                            else -> Sym(if (media?.playing == true) "music_note" else "pause", colors.onPrimary, 14.dp)
+                        }
+                    }
+                    Text(listOfNotNull(media?.title, media?.artist).joinToString(" · "), style = MaterialTheme.typography.labelLarge,
+                        color = Color.White, maxLines = 1, modifier = Modifier.basicMarquee())
+                }
+            }
+            Box(
+                Modifier.size(32.dp).clip(CircleShape)
+                    .background(if (openPanel == "notifications") Color.White.copy(alpha = .18f) else Color.Transparent)
+                    .onScreen { bell = it }
+                    .clickable { chrome.openBookPanel("notifications", bell) },
+                contentAlignment = Alignment.Center,
+            ) { Sym(if (dnd) "notifications_off" else "notifications", Color.White, 18.dp, filled = notifications.isNotEmpty()) }
+            Row(
+                Modifier.padding(start = 4.dp).clip(CircleShape)
+                    .background(if (openPanel == "quick" || openPanel == "internet") colors.primaryContainer else Color.Transparent)
+                    .onScreen { status = it }
+                    .clickable { chrome.openBookPanel("quick", status) }
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val tint = if (openPanel == "quick" || openPanel == "internet") colors.onPrimaryContainer else Color.White
+                if (dnd) Sym("do_not_disturb_on", tint, 16.dp, filled = true)
+                if (tray.cellularVisible) GlyphIconCompose(Glyph.CELLULAR, tint, tray.cellularLevel)
+                GlyphIconCompose(tray.networkGlyph, tint, tray.networkLevel)
+                GlyphIconCompose(if (tray.charging) Glyph.BATTERY_CHARGING else Glyph.BATTERY, tint, tray.battery)
+                if (tray.batteryPercentVisible) Text(percentText(tray.battery),
+                    style = style.copy(color = tint, shadow = if (tint == Color.White) style.shadow else null))
+            }
+        }
+    }
+
 
     @Composable
     private fun SystemTray() {
@@ -720,7 +848,7 @@ internal class BookUi(
 
     @Composable
     private fun Dock() {
-        if (!shown) return
+        if (!shown || ottoFull) return
         val colors = MaterialTheme.colorScheme
         val hidden = !alwaysShowTaskbar && dockCovered && !dockRevealed && !launcherOpen && openPanel == null && drag == null
         val offset by animateDpAsState(if (hidden) DOCK + 8.dp else 0.dp, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "dock")
@@ -756,7 +884,8 @@ internal class BookUi(
         ) {
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).padding(start = 8.dp).horizontalScroll(rememberScrollState()),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp, if (windowsBar) Alignment.Start else Alignment.CenterHorizontally)) {
                 LauncherButton()
                 VerticalDivider(Modifier.height(24.dp).padding(horizontal = 8.dp), color = colors.outlineVariant)
                 val pinned = tasks.filter { it.pinned }
@@ -771,7 +900,7 @@ internal class BookUi(
                     DockBookWindows()
                 }
             }
-            SystemTray()
+            if (windowsBar) SystemTray()
             }
         }
     }
@@ -1769,6 +1898,7 @@ internal class BookUi(
     companion object {
         /** Desktop items of the Linux container's ~/Desktop: this prefix and the item's name. */
         const val LINUX_DESKTOP_PREFIX = "linuxdesk:"
+        private val TOP_BAR = 36.dp
         private val DOCK = 60.dp
         private val CELL = 96.dp
         private val GRID_MARGIN = 16.dp

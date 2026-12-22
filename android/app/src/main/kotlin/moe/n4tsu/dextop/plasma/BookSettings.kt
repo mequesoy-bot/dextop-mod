@@ -141,6 +141,7 @@ internal class BookSettingsContent(
         Page("widgets", "widgets", tr("uiWidgets"), tr("uiAddRemove")),
         Page("windows", "web_asset", tr("uiWindows"), tr("uiHotCornerVirtualDesktopsAnimations")),
         Page("experimental", "interests", tr("uiExperimental"), tr("uiLinuxDesktopFolder")),
+        Page("ottodex", "tune", "OttoDex", "Barra, pantalla completa y teclas"),
         Page("about", "info", tr("uiAboutDextopBook"), tr("uiVersion")),
     )
 
@@ -154,6 +155,7 @@ internal class BookSettingsContent(
         "windows" to tr("uiHotCorner"), "windows" to tr("uiVirtualDesktops"),
         "windows" to tr("uiAnimations"), "about" to tr("uiVersion"),
         "experimental" to tr("uiLinuxDesktopFolder"),
+        "ottodex" to "OttoDex",
     )
 
     private val settings get() = host.settings()
@@ -189,6 +191,7 @@ internal class BookSettingsContent(
                                 "widgets" -> WidgetsPage()
                                 "windows" -> WindowsPage()
                                 "experimental" -> ExperimentalPage()
+                                "ottodex" -> OttoDex.Page(context) { tick++ }
                                 else -> AboutPage()
                             }
                         }
