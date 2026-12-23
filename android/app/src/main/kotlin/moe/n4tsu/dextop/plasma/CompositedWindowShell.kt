@@ -4550,6 +4550,18 @@ internal abstract class CompositedWindowShell(
         windows.firstOrNull { it.id == activeId && it.ottoFull }?.let(::toggleOttoFull)
     }
 
+    private var recordedWindow: V2Window? = null
+
+    override fun recordingFullScreen(on: Boolean) {
+        if (on) {
+            val window = windows.firstOrNull { it.id == activeId && !it.minimized } ?: return
+            if (!window.ottoFull) { recordedWindow = window; toggleOttoFull(window) }
+        } else {
+            recordedWindow?.let { if (it in windows && it.ottoFull) toggleOttoFull(it) }
+            recordedWindow = null
+        }
+    }
+
     private fun toggleOttoFull(window: V2Window) {
         if (autoMode || window.linuxFullscreen) return
         if (!window.ottoFull) {
@@ -4638,6 +4650,10 @@ internal abstract class CompositedWindowShell(
             // Every key combination goes to the active window, Linux or Android,
             // exactly as typed. Plasma only reacts to the Meta (Dextop) key.
             val handled = when {
+                ctrl && alt && code == KeyEvent.KEYCODE_R -> {
+                    if (event.repeatCount == 0) OttoRec.toggle(service, this) { bookUi?.minimizeAll() }
+                    true
+                }
                 ctrl && alt && code == KeyEvent.KEYCODE_F -> {
                     if (event.repeatCount == 0) active?.let(::toggleOttoFull)
                     true
