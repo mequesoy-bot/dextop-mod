@@ -148,7 +148,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accessibilityDescription =>
-      'Abrir as configurações de serviço Dextop';
+      'Abrir as configurações de serviço OttoDex';
 
   @override
   String get appInfo => 'Informações da aplicação';
@@ -176,7 +176,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appInfoEmbeddedBinderConnection => 'Conexão com o binder';
 
   @override
-  String get appInfoEmbeddedBinderPermission => 'Permissão Dextop';
+  String get appInfoEmbeddedBinderPermission => 'Permissão OttoDex';
 
   @override
   String get appInfoEmbeddedBinderNotifications => 'Permissão de notificação';
@@ -245,7 +245,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get version => 'Versão 1.0.0';
 
   @override
-  String get setupWelcome => 'Bem-vindos ao Dextop.';
+  String get setupWelcome => 'Bem-vindos ao OttoDex.';
 
   @override
   String get setupTagline =>
@@ -258,7 +258,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get setupPhaseTerms => 'Condições de utilização';
 
   @override
-  String get setupPhaseDriver => 'Conectar o Dextop';
+  String get setupPhaseDriver => 'Conectar o OttoDex';
 
   @override
   String get setupTutorialTitle => 'Visão geral da configuração';
@@ -301,10 +301,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupSystemDescription =>
-      'O Dextop usa Shizuku e ADB para controlar telas virtuais, orientação, entrada e a interface do sistema. A API AccessibilityService exibe e opera a sobreposição da área de trabalho, encaminha entradas de toque, ponteiro e navegação solicitadas pelo usuário e restaura a interface do dispositivo ao encerrar a sessão. Os dados de acessibilidade não são coletados, armazenados nem compartilhados.';
+      'O OttoDex usa Shizuku e ADB para controlar telas virtuais, orientação, entrada e a interface do sistema. A API AccessibilityService exibe e opera a sobreposição da área de trabalho, encaminha entradas de toque, ponteiro e navegação solicitadas pelo usuário e restaura a interface do dispositivo ao encerrar a sessão. Os dados de acessibilidade não são coletados, armazenados nem compartilhados.';
 
   @override
-  String get setupTutorialDriverTitle => 'Conecte o Dextop ao controlador';
+  String get setupTutorialDriverTitle => 'Conecte o OttoDex ao controlador';
 
   @override
   String get setupTutorialDriverDescription =>
@@ -315,7 +315,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupTutorialAccessibilityDescription =>
-      'O Dextop usa a acessibilidade para exibir e controlar o ambiente de desktop. Na tela de configurações, abra Aplicativos instalados e ative o Dextop.';
+      'O OttoDex usa a acessibilidade para exibir e controlar o ambiente de desktop. Na tela de configurações, abra Aplicativos instalados e ative o OttoDex.';
 
   @override
   String get setupTutorialAccessibilityButton =>
@@ -330,7 +330,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accessibilityDisclosureBody =>
-      'O Dextop utiliza o Serviço de Acessibilidade para apresentar e controlar o ambiente de trabalho, detetar o campo de introdução ativo, mover aplicações abertas a partir de notificações e permitir o controlo por teclado e rato.\n\nO serviço pode aceder às aplicações e janelas apresentadas no ecrã, eventos de interação, ao campo de texto focado e respetivo conteúdo, e à entrada do teclado e rato. Estas informações são processadas apenas no dispositivo para fornecer as funcionalidades do Dextop. O Dextop não recolhe, armazena, transmite nem partilha estas informações com terceiros.';
+      'O OttoDex utiliza o Serviço de Acessibilidade para apresentar e controlar o ambiente de trabalho, detetar o campo de introdução ativo, mover aplicações abertas a partir de notificações e permitir o controlo por teclado e rato.\n\nO serviço pode aceder às aplicações e janelas apresentadas no ecrã, eventos de interação, ao campo de texto focado e respetivo conteúdo, e à entrada do teclado e rato. Estas informações são processadas apenas no dispositivo para fornecer as funcionalidades do OttoDex. O OttoDex não recolhe, armazena, transmite nem partilha estas informações com terceiros.';
 
   @override
   String get accessibilityDisclosureAgree => 'Concordar e abrir as definições';
@@ -339,11 +339,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get accessibilityDisclosureDecline => 'Não concordo';
 
   @override
-  String get setupTutorialReadyTitle => 'Tudo pronto para usar o Dextop';
+  String get setupTutorialReadyTitle => 'Tudo pronto para usar o OttoDex';
 
   @override
   String get setupTutorialReadyDescription =>
-      'Quando essas duas etapas estiverem concluídas, basta começar a usar o Dextop.';
+      'Quando essas duas etapas estiverem concluídas, basta começar a usar o OttoDex.';
 
   @override
   String get setupDisclaimer =>
@@ -354,7 +354,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupShizukuDescription =>
-      'Dextop usa Shizuku para acessar com segurança as funções do sistema.';
+      'OttoDex usa Shizuku para acessar com segurança as funções do sistema.';
 
   @override
   String get setupInstallShizuku => 'Instalar o Shizuku';
@@ -373,7 +373,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get setupValidate => 'Terminou a configuração? Verifique agora';
 
   @override
-  String get setupDextopPermission => 'Permissão Dextop';
+  String get setupDextopPermission => 'Permissão OttoDex';
 
   @override
   String get setupInstallPlay => 'Instalar a partir do Google Play';
@@ -386,7 +386,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupProviderChoiceDescription =>
-      'Vários serviços compatíveis com Shizuku estão instalados. Escolha qual serviço Dextop deve usar.';
+      'Vários serviços compatíveis com Shizuku estão instalados. Escolha qual serviço OttoDex deve usar.';
 
   @override
   String get setupUseStellar => 'Stellar (recomendado)';
@@ -399,7 +399,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupRootVerified =>
-      'O Shizuku foi verificado como rodando com privilégios de root. Conceda permissão ao Dextop em seguida.';
+      'O Shizuku foi verificado como rodando com privilégios de root. Conceda permissão ao OttoDex em seguida.';
 
   @override
   String get setupRootNotRunning =>
@@ -502,33 +502,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ui4Divisions => 'Divisão de quatro vias';
 
   @override
-  String get uiDextopIsReady => 'Dextop está pronto';
+  String get uiDextopIsReady => 'OttoDex está pronto';
 
   @override
-  String get uiDextopStopping => 'Terminando o desligamento do Dextop';
+  String get uiDextopStopping => 'Terminando o desligamento do OttoDex';
 
   @override
-  String get uiStopDextop => 'Parar o Dextop';
+  String get uiStopDextop => 'Parar o OttoDex';
 
   @override
-  String get uiDextopCanBeRestarted => 'Dextop pode ser reiniciado';
+  String get uiDextopCanBeRestarted => 'OttoDex pode ser reiniciado';
 
   @override
-  String get uiOpenDextop => 'Abrir o Dextop';
+  String get uiOpenDextop => 'Abrir o OttoDex';
 
   @override
-  String get uiCreateADextopSession => 'Criar uma sessão Dextop';
+  String get uiCreateADextopSession => 'Criar uma sessão OttoDex';
 
   @override
-  String get uiDextopWorkspaceJson => 'JSON do espaço de trabalho do Dextop';
+  String get uiDextopWorkspaceJson => 'JSON do espaço de trabalho do OttoDex';
 
   @override
   String get uiPerformanceDisplayOnDextop =>
-      'Mostrar sobreposição de desempenho no Dextop';
+      'Mostrar sobreposição de desempenho no OttoDex';
 
   @override
   String get uiDoNotSleepWhileRunningDextop =>
-      'Manter a tela acordada enquanto o Dextop está em execução';
+      'Manter a tela acordada enquanto o OttoDex está em execução';
 
   @override
   String get uiRealTimeDisplayOfFpsMemoryPower =>
@@ -704,7 +704,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get virtualPointerSoftwareDescription =>
-      'Usar o cursor de software original do Dextop';
+      'Usar o cursor de software original do OttoDex';
 
   @override
   String get virtualMouseScrollDirection => 'Direção de rolagem';
@@ -761,7 +761,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get displaySupportedResolutions => 'Resoluções suportadas';
 
   @override
-  String get displayDextopResolutionTitle => 'Resolução da sessão Dextop';
+  String get displayDextopResolutionTitle => 'Resolução da sessão OttoDex';
 
   @override
   String get displayDextopResolutionSummary =>
@@ -1071,7 +1071,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get uiRunningAutoPlus => 'Em execução (Auto+)';
 
   @override
-  String get uiStartPhoneDextop => 'Iniciar o Dextop neste telefone';
+  String get uiStartPhoneDextop => 'Iniciar o OttoDex neste telefone';
 
   @override
   String get uiStopAndroidAuto => 'Parar (Android Auto)';
@@ -1104,7 +1104,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get uiUnavailable => 'Indisponível';
 
   @override
-  String get appName => 'Dextop';
+  String get appName => 'OttoDex';
 
   @override
   String get uiAndroid => 'Android';
@@ -1172,21 +1172,21 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível abrir uma aplicação de e- mail';
 
   @override
-  String get reportTemplateTitle => 'Relatório do dispositivo Dextop';
+  String get reportTemplateTitle => 'Relatório do dispositivo OttoDex';
 
   @override
   String get reportNoNotes => 'Nenhum';
 
   @override
   String get reportNoSessionLog =>
-      'Nenhuma sessão completa do Dextop foi gravada ainda.';
+      'Nenhuma sessão completa do OttoDex foi gravada ainda.';
 
   @override
   String get reportFeatureStartup =>
       'Inicialização da aplicação e detecção do dispositivo';
 
   @override
-  String get reportFeatureSession => 'Iniciar sessão do Dextop';
+  String get reportFeatureSession => 'Iniciar sessão do OttoDex';
 
   @override
   String get reportFeatureVirtualDisplay => 'VirtualDisplay espelhando';
@@ -1270,7 +1270,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungPermanentWarning =>
-      'Essas configurações podem afetar permanentemente o Dextop e o ambiente de trabalho usado normalmente até que eles sejam reiniciados.';
+      'Essas configurações podem afetar permanentemente o OttoDex e o ambiente de trabalho usado normalmente até que eles sejam reiniciados.';
 
   @override
   String get samsungAcceptEnable => 'Aceitar e activar';
@@ -1283,7 +1283,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungSettingsIntro =>
-      'Alterações diretas dos valores do DeX ocultos quando as configurações do Samsung não reportam nenhuma exibição externa. As alterações afetam o Samsung DeX e as características correspondentes do Dextop.';
+      'Alterações diretas dos valores do DeX ocultos quando as configurações do Samsung não reportam nenhuma exibição externa. As alterações afetam o Samsung DeX e as características correspondentes do OttoDex.';
 
   @override
   String get samsungResolution => 'Resolução externa';
@@ -1314,7 +1314,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungInputLockedWhileRunning =>
-      'As configurações de entrada do Samsung conflitantes não podem ser alteradas enquanto o Dextop estiver em execução.';
+      'As configurações de entrada do Samsung conflitantes não podem ser alteradas enquanto o OttoDex estiver em execução.';
 
   @override
   String get samsungAutorunTouchpad => 'Iniciar o touchpad automaticamente';
@@ -1347,7 +1347,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungIncludePhoneDisplay =>
-      'Incluir o Dextop na topologia de exibição';
+      'Incluir o OttoDex na topologia de exibição';
 
   @override
   String get samsungMirrorPhoneDisplay => 'Exibição integrada do espelho';
@@ -1408,7 +1408,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungHelp_resolution =>
-      'Define o espaço de trabalho que o Samsung Desktop usa para desenhar aplicativos e janelas. Resoluções mais altas se encaixam em mais conteúdo, mas tornam os controles menores e aumentam a carga de renderização. Resoluções mais baixas favorecem a legibilidade e o desempenho. Isto é armazenado separadamente da resolução do Dextop.';
+      'Define o espaço de trabalho que o Samsung Desktop usa para desenhar aplicativos e janelas. Resoluções mais altas se encaixam em mais conteúdo, mas tornam os controles menores e aumentam a carga de renderização. Resoluções mais baixas favorecem a legibilidade e o desempenho. Isto é armazenado separadamente da resolução do OttoDex.';
 
   @override
   String get samsungHelp_screenZoom =>
@@ -1436,7 +1436,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungHelp_autorunTouchpad =>
-      'Quando ativado, o touchpad do Samsung abre automaticamente no telefone após a conexão, permitindo que o telefone funcione como um touchpad para laptop. Ele duplica o manuseio de entrada do ZXPROTECCT1QX, então esta opção está escondida enquanto o Dextop está rodando.';
+      'Quando ativado, o touchpad do Samsung abre automaticamente no telefone após a conexão, permitindo que o telefone funcione como um touchpad para laptop. Ele duplica o manuseio de entrada do ZXPROTECCT1QX, então esta opção está escondida enquanto o OttoDex está rodando.';
 
   @override
   String get samsungHelp_touchpadScrollDirection =>
@@ -1444,11 +1444,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungHelp_touchKeyboard =>
-      'Quando activado, o teclado no ecrã pode aparecer depois de seleccionar um campo de texto no modo de ecrã. É útil sem um teclado físico, mas sobrepõe- se ao tratamento de teclado Dextop, por isso fica escondido enquanto o Dextop está a correr.';
+      'Quando activado, o teclado no ecrã pode aparecer depois de seleccionar um campo de texto no modo de ecrã. É útil sem um teclado físico, mas sobrepõe- se ao tratamento de teclado OttoDex, por isso fica escondido enquanto o OttoDex está a correr.';
 
   @override
   String get samsungHelp_keyboardDex =>
-      'Quando habilitado, o teclado na tela permanece disponível mesmo com um teclado físico conectado. Isso ajuda com emoji, escrita e entrada de voz, mas reduz o espaço de trabalho e conflitos com o manuseio do Dextop IME.';
+      'Quando habilitado, o teclado na tela permanece disponível mesmo com um teclado físico conectado. Isso ajuda com emoji, escrita e entrada de voz, mas reduz o espaço de trabalho e conflitos com o manuseio do OttoDex IME.';
 
   @override
   String get samsungHelp_spenInputMode =>
@@ -1456,11 +1456,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungHelp_threeFingerGesture =>
-      'Executa a ação selecionada – como Apps, Casa, Recentes ou Voltar – quando Samsung detecta um gesto de três dedos. Dextop também usa três dedos para seus controles, então esta opção está escondida enquanto o Dextop está rodando.';
+      'Executa a ação selecionada – como Apps, Casa, Recentes ou Voltar – quando Samsung detecta um gesto de três dedos. OttoDex também usa três dedos para seus controles, então esta opção está escondida enquanto o OttoDex está rodando.';
 
   @override
   String get samsungHelp_fourFingerGesture =>
-      'Executa a ação selecionada do sistema a partir de um gesto de quatro dedos suportado touchpad. Ele pode acelerar a navegação, mas entra em conflito com a detecção multi-touch Dextop e é, portanto, escondido durante uma sessão Dextop.';
+      'Executa a ação selecionada do sistema a partir de um gesto de quatro dedos suportado touchpad. Ele pode acelerar a navegação, mas entra em conflito com a detecção multi-touch OttoDex e é, portanto, escondido durante uma sessão OttoDex.';
 
   @override
   String get samsungHelp_autoHideTaskbar =>
@@ -1468,7 +1468,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get samsungHelp_dexCommandArrow =>
-      'Quando ativado, o Samsung Desktop mostra uma seta para abrir controles de comando Samsung. Ele fornece acesso mais rápido às ações Samsung, mas pode sobrepor-se a sobreposições Dextop ou gestos de borda.';
+      'Quando ativado, o Samsung Desktop mostra uma seta para abrir controles de comando Samsung. Ele fornece acesso mais rápido às ações Samsung, mas pode sobrepor-se a sobreposições OttoDex ou gestos de borda.';
 
   @override
   String get samsungHelp_includePhoneDisplay =>
@@ -1551,7 +1551,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get keyboardThemesStartFirst =>
-      'Iniciar Dextop primeiro para mostrar a verdadeira sobreposição do laptop.';
+      'Iniciar OttoDex primeiro para mostrar a verdadeira sobreposição do laptop.';
 
   @override
   String get keyboardThemesAdd => 'Adicionar um tema personalizado';
@@ -1624,7 +1624,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get autoMatchPhoneOrientationDescription =>
-      'Quando o Dextop é mostrado no Auto a partir do espelho do lado do telefone, ajuste sua orientação para a relação de aspecto cabeça-unidade.';
+      'Quando o OttoDex é mostrado no Auto a partir do espelho do lado do telefone, ajuste sua orientação para a relação de aspecto cabeça-unidade.';
 
   @override
   String get autoExperimentalFeatures => 'Características experimentais';
@@ -1641,11 +1641,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Android Auto usa um ecrã de ecrã independente, de tamanho para a unidade de cabeça conectada.';
 
   @override
-  String get setupEmbeddedTitle => 'Configurar o acesso Dextop';
+  String get setupEmbeddedTitle => 'Configurar o acesso OttoDex';
 
   @override
   String get setupEmbeddedDescription =>
-      'Conecte o serviço de acesso integrado do Dextop. 1. Permitir notificações. 2. Abrir e ativar a depuração sem fio. 3. Toque em Par dispositivo com código de emparelhamento. 4. Insira o código de seis dígitos do Android no campo de notificação.';
+      'Conecte o serviço de acesso integrado do OttoDex. 1. Permitir notificações. 2. Abrir e ativar a depuração sem fio. 3. Toque em Par dispositivo com código de emparelhamento. 4. Insira o código de seis dígitos do Android no campo de notificação.';
 
   @override
   String get setupEmbeddedSetupDescription =>
@@ -1677,14 +1677,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get setupEmbeddedPair => 'Emparelhar e iniciar';
 
   @override
-  String get setupEmbeddedPairAndStart => 'Configurar o acesso Dextop';
+  String get setupEmbeddedPairAndStart => 'Configurar o acesso OttoDex';
 
   @override
-  String get setupEmbeddedIncluded => 'Dextop serviço de acesso incluído';
+  String get setupEmbeddedIncluded => 'OttoDex serviço de acesso incluído';
 
   @override
   String get setupEmbeddedConnectedDescription =>
-      'A permissão de acesso Dextop está pronta para ser usada.';
+      'A permissão de acesso OttoDex está pronta para ser usada.';
 
   @override
   String get setupEmbeddedConfigure => 'Depuração sem fio emparelhada';
@@ -1694,7 +1694,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupEmbeddedStartFailed =>
-      'Não foi possível iniciar o serviço de acesso Dextop';
+      'Não foi possível iniciar o serviço de acesso OttoDex';
 
   @override
   String get setupEmbeddedNotificationPermission => 'Permissão de notificação';
@@ -1739,7 +1739,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get experimentalCoverDisplayDescription =>
-      'Use Android ou uma sessão independente Dextop em uma tela de capa dobrável';
+      'Use Android ou uma sessão independente OttoDex em uma tela de capa dobrável';
 
   @override
   String get experimentalCoverDisplayUnavailable =>
@@ -1758,14 +1758,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get experimentalBlackBerryModeDescription =>
-      'Ativa no painel Dextop um teclado compacto para telemóvel inspirado em teclados físicos';
+      'Ativa no painel OttoDex um teclado compacto para telemóvel inspirado em teclados físicos';
 
   @override
   String get blackBerryAutoStart => 'Abrir automaticamente o modo BlackBerry';
 
   @override
   String get blackBerryAutoStartDescription =>
-      'Mostra automaticamente o teclado BlackBerry ao iniciar uma sessão Dextop na vertical';
+      'Mostra automaticamente o teclado BlackBerry ao iniciar uma sessão OttoDex na vertical';
 
   @override
   String get keyboardHaptics => 'Resposta tátil do teclado';
@@ -1795,15 +1795,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nativeCoverDisplayDescription =>
-      'Abra o Android ou crie uma sessão Dextop independente na tela externa';
+      'Abra o Android ou crie uma sessão OttoDex independente na tela externa';
 
   @override
   String get nativeCoverAndroidDescription =>
-      'Use a tela externa com o Android normal enquanto a sessão principal do Dextop continua.';
+      'Use a tela externa com o Android normal enquanto a sessão principal do OttoDex continua.';
 
   @override
   String get nativeCoverDextopDescription =>
-      'Crie uma sessão Dextop na tela externa, independente da sessão principal.';
+      'Crie uma sessão OttoDex na tela externa, independente da sessão principal.';
 
   @override
   String get nativeOpenCoverAndroid => 'Abrir o Android na tela externa';
@@ -1812,10 +1812,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nativeStopCoverAndroid => 'Encerrar sessão do Android';
 
   @override
-  String get nativeStartCoverDextop => 'Criar sessão Dextop na tela externa';
+  String get nativeStartCoverDextop => 'Criar sessão OttoDex na tela externa';
 
   @override
-  String get nativeStopCoverDextop => 'Encerrar sessão Dextop da tela externa';
+  String get nativeStopCoverDextop => 'Encerrar sessão OttoDex da tela externa';
 
   @override
   String get nativeCoverDisplayFailed =>
@@ -1888,15 +1888,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nativePhysicalMouseDemo =>
-      'Alterne o mouse físico entre o Android e o Dextop. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
+      'Alterne o mouse físico entre o Android e o OttoDex. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
 
   @override
   String get nativePhysicalKeyboardDemo =>
-      'Alterne o teclado físico entre o Android e o Dextop. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
+      'Alterne o teclado físico entre o Android e o OttoDex. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
 
   @override
   String get nativeTheThreeFingerGestureIsAnEssential =>
-      'O gesto de três dedos é essencial durante o uso do Dextop.\\nToque em um botão para ver sua função.';
+      'O gesto de três dedos é essencial durante o uso do OttoDex.\\nToque em um botão para ver sua função.';
 
   @override
   String get nativeAsusZenuiRogUiDesktop => 'Desktop ASUS ZenUI / ROG UI';
@@ -1909,26 +1909,26 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nativeAdjustTheVolumeOfPlaybackOnDextop =>
-      'Ajustar o volume de mídia no Dextop';
+      'Ajustar o volume de mídia no OttoDex';
 
   @override
   String get nativeSwitchBetweenPortraitAndLandscapeOrientationOf =>
-      'Alternar o Dextop entre retrato e paisagem';
+      'Alternar o OttoDex entre retrato e paisagem';
 
   @override
   String get nativeSwitchDextopResolutionAndDpi =>
-      'Alterar a resolução e o DPI do Dextop';
+      'Alterar a resolução e o DPI do OttoDex';
 
   @override
   String get nativePauseDextopAndReturnYourAndroidTo =>
-      'Pausar o Dextop e retornar o Android ao uso normal.';
+      'Pausar o OttoDex e retornar o Android ao uso normal.';
 
   @override
-  String get nativeTerminateYourDextopSession => 'Encerrar a sessão do Dextop';
+  String get nativeTerminateYourDextopSession => 'Encerrar a sessão do OttoDex';
 
   @override
   String get nativeAdjustTheBrightnessOfTheDesktopDisplay =>
-      'Ajustar o brilho da tela do Dextop';
+      'Ajustar o brilho da tela do OttoDex';
 
   @override
   String get nativeHonorMagicosDesktop => 'Desktop HONOR MagicOS';
@@ -2138,14 +2138,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nativeOpenDextopWithYourSavedAppPlacement =>
-      'Abrir o Dextop com a disposição de aplicativos salva';
+      'Abrir o OttoDex com a disposição de aplicativos salva';
 
   @override
   String get nativeSaveAndApply => 'Salvar e aplicar';
 
   @override
   String get nativeFailedToSaveUnableToRetrieveRunning =>
-      'Falha ao salvar: não foi possível obter os aplicativos em execução no Dextop.';
+      'Falha ao salvar: não foi possível obter os aplicativos em execução no OttoDex.';
 
   @override
   String get nativeFailedToSaveFailedToWriteTo =>
@@ -2159,7 +2159,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nativeNoSavedWorkspaces => 'Nenhum espaço de trabalho salvo';
 
   @override
-  String get nativePleaseStartDextopFirst => 'Inicie o Dextop primeiro';
+  String get nativePleaseStartDextopFirst => 'Inicie o OttoDex primeiro';
 
   @override
   String get nativeReconnect => 'Reconectar';
@@ -2220,7 +2220,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nativeSendsTheTouchedPositionDirectlyToDextop =>
-      'Envia a posição tocada diretamente ao Dextop como um toque';
+      'Envia a posição tocada diretamente ao OttoDex como um toque';
 
   @override
   String get nativeAddAndApply => 'Adicionar e aplicar';
@@ -2262,21 +2262,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get appUpdatedMessage =>
-      'O Dextop foi atualizado para a versão mais recente.';
+      'O OttoDex foi atualizado para a versão mais recente.';
 
   @override
-  String get androidSwipeImeLabel => 'Entrada por deslize do Dextop';
+  String get androidSwipeImeLabel => 'Entrada por deslize do OttoDex';
 
   @override
   String get androidAccessibilityServiceDescription =>
-      'Controla a tela virtual, a entrada e o painel de controle do Dextop';
+      'Controla a tela virtual, a entrada e o painel de controle do OttoDex';
 
   @override
   String get androidEmbeddedPairingChannel =>
       'Configuração de acesso integrado';
 
   @override
-  String get androidEmbeddedPairingTitle => 'Emparelhar o Dextop';
+  String get androidEmbeddedPairingTitle => 'Emparelhar o OttoDex';
 
   @override
   String get androidEmbeddedPairingNotificationText =>
@@ -2295,11 +2295,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get androidEmbeddedPairingSuccessMessage =>
-      'O acesso do Dextop está ligado. Volte ao Dextop.';
+      'O acesso do OttoDex está ligado. Volte ao OttoDex.';
 
   @override
   String get androidEmbeddedPairingFailed =>
-      'Não foi possível conectar o Dextop';
+      'Não foi possível conectar o OttoDex';
 
   @override
   String get androidEmbeddedPairingInvalidCode =>
@@ -2334,25 +2334,25 @@ class AppLocalizationsPt extends AppLocalizations {
       'Usa o Samsung DeX ou as janelas de área de trabalho do Android como fornecidos pelo sistema';
 
   @override
-  String get windowManagerPlasma => 'Dextop Plasma (WM próprio)';
+  String get windowManagerPlasma => 'OttoDex Plasma (WM próprio)';
 
   @override
   String get windowManagerPlasmaDescription =>
-      'O Dextop desenha uma área de trabalho no estilo KDE Plasma 6 com painel, decorações de janela, mosaico e áreas virtuais';
+      'O OttoDex desenha uma área de trabalho no estilo KDE Plasma 6 com painel, decorações de janela, mosaico e áreas virtuais';
 
   @override
-  String get windowManagerPlasmaV2 => 'Dextop Plasma v2 (WM com composição)';
+  String get windowManagerPlasmaV2 => 'OttoDex Plasma v2 (WM com composição)';
 
   @override
   String get windowManagerPlasmaV2Description =>
-      'Executa cada aplicação no seu próprio ecrã virtual e mostra-a numa janela Breeze desenhada pelo Dextop: arrastar, redimensionar, animações e áreas de trabalho virtuais acontecem dentro do Dextop. O painel controla redes, som e energia.';
+      'Executa cada aplicação no seu próprio ecrã virtual e mostra-a numa janela Breeze desenhada pelo OttoDex: arrastar, redimensionar, animações e áreas de trabalho virtuais acontecem dentro do OttoDex. O painel controla redes, som e energia.';
 
   @override
   String get windowManagerAppliedLive =>
       'Aplicado à área de trabalho em execução';
 
   @override
-  String get plasmaSettingsTitle => 'Configurações do Dextop Plasma';
+  String get plasmaSettingsTitle => 'Configurações do OttoDex Plasma';
 
   @override
   String get plasmaSettingsSummary =>
@@ -2474,7 +2474,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get nativePlasmaDeviceSpeaker => 'Alto-falante do dispositivo';
 
   @override
-  String get nativePlasmaDextopSettings => 'Configurações do Dextop';
+  String get nativePlasmaDextopSettings => 'Configurações do OttoDex';
 
   @override
   String get nativePlasmaDischarging => 'Descarregando';
@@ -2595,7 +2595,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nativePlasmaShuttingDownIn =>
-      'Desligando o Dextop em %1\$d segundos';
+      'Desligando o OttoDex em %1\$d segundos';
 
   @override
   String get nativePlasmaSleep => 'Suspender';
@@ -2762,7 +2762,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get linuxRequiresPlasma =>
-      'O Linux só está disponível com o Dextop Plasma v2.';
+      'O Linux só está disponível com o OttoDex Plasma v2.';
 
   @override
   String get linuxSwitchToPlasma => 'Mudar para o Plasma v2';
@@ -2793,7 +2793,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get linuxStorageNote =>
-      'Os contentores ficam em /data/local/tmp/dextop/linux e permanecem após desinstalar o Dextop. Elimine-os aqui quando já não forem precisos.';
+      'Os contentores ficam em /data/local/tmp/dextop/linux e permanecem após desinstalar o OttoDex. Elimine-os aqui quando já não forem precisos.';
 
   @override
   String get linuxInstall => 'Instalar';
@@ -2850,7 +2850,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get linuxStartPlasmaFirst =>
-      'Inicie primeiro o Dextop com o Plasma v2.';
+      'Inicie primeiro o OttoDex com o Plasma v2.';
 
   @override
   String get nativePlasmaShowKeyboard => 'Mostrar teclado';
@@ -3178,11 +3178,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get linuxWmDefaultDescription =>
-      'Segue o tipo de contentor (DroidDeck para o runtime DroidDeck, Dextop nos outros)';
+      'Segue o tipo de contentor (DroidDeck para o runtime DroidDeck, OttoDex nos outros)';
 
   @override
   String get linuxWmDextopDescription =>
-      'Xvfb com a gestão de janelas do Dextop: uma janela por aplicação e um ambiente IceWM';
+      'Xvfb com a gestão de janelas do OttoDex: uma janela por aplicação e um ambiente IceWM';
 
   @override
   String get linuxWmDroidDeckDescription =>
@@ -3287,7 +3287,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get uiShortcutUnsupported =>
-      'Este launcher não suporta atalhos fixados. Mantenha premido o ícone do Dextop e escolha “Iniciar Dextop”.';
+      'Este launcher não suporta atalhos fixados. Mantenha premido o ícone do OttoDex e escolha “Iniciar OttoDex”.';
 
   @override
   String uiShortcutFailed(String error) {
@@ -3299,17 +3299,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get uiShortcutAdded =>
-      'Adicionado ao ecrã inicial. Toque para iniciar ou parar o ecrã virtual do Dextop.';
+      'Adicionado ao ecrã inicial. Toque para iniciar ou parar o ecrã virtual do OttoDex.';
 
   @override
   String get nativeShortcutStartDisplayLong =>
-      'Iniciar ou parar o ecrã virtual do Dextop';
+      'Iniciar ou parar o ecrã virtual do OttoDex';
 
   @override
-  String get nativeShortcutStartDisplay => 'Iniciar Dextop';
+  String get nativeShortcutStartDisplay => 'Iniciar OttoDex';
 
   @override
-  String get androidDisplayTileLabel => 'Ecrã Dextop';
+  String get androidDisplayTileLabel => 'Ecrã OttoDex';
 
   @override
   String get nativeVirtualPointerStoppedReconnecting =>
@@ -3490,7 +3490,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get accessibilityDescription =>
-      'Abrir as configurações de serviço Dextop';
+      'Abrir as configurações de serviço OttoDex';
 
   @override
   String get appInfo => 'Informações da aplicação';
@@ -3518,7 +3518,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get appInfoEmbeddedBinderConnection => 'Conexão com o binder';
 
   @override
-  String get appInfoEmbeddedBinderPermission => 'Permissão Dextop';
+  String get appInfoEmbeddedBinderPermission => 'Permissão OttoDex';
 
   @override
   String get appInfoEmbeddedBinderNotifications => 'Permissão de notificação';
@@ -3587,7 +3587,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get version => 'Versão 1.0.0';
 
   @override
-  String get setupWelcome => 'Bem-vindos ao Dextop.';
+  String get setupWelcome => 'Bem-vindos ao OttoDex.';
 
   @override
   String get setupTagline =>
@@ -3600,7 +3600,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get setupPhaseTerms => 'Condições de utilização';
 
   @override
-  String get setupPhaseDriver => 'Conectar o Dextop';
+  String get setupPhaseDriver => 'Conectar o OttoDex';
 
   @override
   String get setupTutorialTitle => 'Visão geral da configuração';
@@ -3643,10 +3643,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get setupSystemDescription =>
-      'O Dextop usa Shizuku e ADB para controlar telas virtuais, orientação, entrada e a interface do sistema. A API AccessibilityService exibe e opera a sobreposição da área de trabalho, encaminha entradas de toque, ponteiro e navegação solicitadas pelo usuário e restaura a interface do dispositivo ao encerrar a sessão. Os dados de acessibilidade não são coletados, armazenados nem compartilhados.';
+      'O OttoDex usa Shizuku e ADB para controlar telas virtuais, orientação, entrada e a interface do sistema. A API AccessibilityService exibe e opera a sobreposição da área de trabalho, encaminha entradas de toque, ponteiro e navegação solicitadas pelo usuário e restaura a interface do dispositivo ao encerrar a sessão. Os dados de acessibilidade não são coletados, armazenados nem compartilhados.';
 
   @override
-  String get setupTutorialDriverTitle => 'Conecte o Dextop ao controlador';
+  String get setupTutorialDriverTitle => 'Conecte o OttoDex ao controlador';
 
   @override
   String get setupTutorialDriverDescription =>
@@ -3657,7 +3657,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get setupTutorialAccessibilityDescription =>
-      'O Dextop usa a acessibilidade para exibir e controlar o ambiente de desktop. Na tela de configurações, abra Apps instalados e ative o Dextop.';
+      'O OttoDex usa a acessibilidade para exibir e controlar o ambiente de desktop. Na tela de configurações, abra Apps instalados e ative o OttoDex.';
 
   @override
   String get setupTutorialAccessibilityButton =>
@@ -3672,7 +3672,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get accessibilityDisclosureBody =>
-      'O Dextop usa o Serviço de Acessibilidade para exibir e controlar a área de trabalho, detectar o campo de entrada ativo, mover apps abertos por notificações e oferecer controle por teclado e mouse.\n\nO serviço pode acessar apps e janelas exibidos na tela, eventos de interação, o campo de texto em foco e seu conteúdo, além das entradas de teclado e mouse. Essas informações são processadas somente no dispositivo para fornecer os recursos do Dextop. O Dextop não coleta, armazena, transmite nem compartilha essas informações com terceiros.';
+      'O OttoDex usa o Serviço de Acessibilidade para exibir e controlar a área de trabalho, detectar o campo de entrada ativo, mover apps abertos por notificações e oferecer controle por teclado e mouse.\n\nO serviço pode acessar apps e janelas exibidos na tela, eventos de interação, o campo de texto em foco e seu conteúdo, além das entradas de teclado e mouse. Essas informações são processadas somente no dispositivo para fornecer os recursos do OttoDex. O OttoDex não coleta, armazena, transmite nem compartilha essas informações com terceiros.';
 
   @override
   String get accessibilityDisclosureAgree => 'Concordar e abrir configurações';
@@ -3681,11 +3681,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get accessibilityDisclosureDecline => 'Não concordo';
 
   @override
-  String get setupTutorialReadyTitle => 'Tudo pronto para usar o Dextop';
+  String get setupTutorialReadyTitle => 'Tudo pronto para usar o OttoDex';
 
   @override
   String get setupTutorialReadyDescription =>
-      'Quando essas duas etapas estiverem concluídas, basta começar a usar o Dextop.';
+      'Quando essas duas etapas estiverem concluídas, basta começar a usar o OttoDex.';
 
   @override
   String get setupDisclaimer =>
@@ -3696,7 +3696,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get setupShizukuDescription =>
-      'Dextop usa Shizuku para acessar com segurança as funções do sistema.';
+      'OttoDex usa Shizuku para acessar com segurança as funções do sistema.';
 
   @override
   String get setupInstallShizuku => 'Instalar o Shizuku';
@@ -3715,7 +3715,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get setupValidate => 'Terminou a configuração? Verifique agora';
 
   @override
-  String get setupDextopPermission => 'Permissão Dextop';
+  String get setupDextopPermission => 'Permissão OttoDex';
 
   @override
   String get setupInstallPlay => 'Instalar a partir do Google Play';
@@ -3728,7 +3728,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get setupProviderChoiceDescription =>
-      'Vários serviços compatíveis com Shizuku estão instalados. Escolha qual serviço Dextop deve usar.';
+      'Vários serviços compatíveis com Shizuku estão instalados. Escolha qual serviço OttoDex deve usar.';
 
   @override
   String get setupUseStellar => 'Stellar (recomendado)';
@@ -3741,7 +3741,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get setupRootVerified =>
-      'O Shizuku foi verificado como rodando com privilégios de root. Conceda permissão ao Dextop em seguida.';
+      'O Shizuku foi verificado como rodando com privilégios de root. Conceda permissão ao OttoDex em seguida.';
 
   @override
   String get setupRootNotRunning =>
@@ -3844,33 +3844,33 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get ui4Divisions => 'Divisão de quatro vias';
 
   @override
-  String get uiDextopIsReady => 'Dextop está pronto';
+  String get uiDextopIsReady => 'OttoDex está pronto';
 
   @override
-  String get uiDextopStopping => 'Terminando o desligamento do Dextop';
+  String get uiDextopStopping => 'Terminando o desligamento do OttoDex';
 
   @override
-  String get uiStopDextop => 'Parar o Dextop';
+  String get uiStopDextop => 'Parar o OttoDex';
 
   @override
-  String get uiDextopCanBeRestarted => 'Dextop pode ser reiniciado';
+  String get uiDextopCanBeRestarted => 'OttoDex pode ser reiniciado';
 
   @override
-  String get uiOpenDextop => 'Abrir o Dextop';
+  String get uiOpenDextop => 'Abrir o OttoDex';
 
   @override
-  String get uiCreateADextopSession => 'Criar uma sessão Dextop';
+  String get uiCreateADextopSession => 'Criar uma sessão OttoDex';
 
   @override
-  String get uiDextopWorkspaceJson => 'JSON do espaço de trabalho do Dextop';
+  String get uiDextopWorkspaceJson => 'JSON do espaço de trabalho do OttoDex';
 
   @override
   String get uiPerformanceDisplayOnDextop =>
-      'Mostrar sobreposição de desempenho no Dextop';
+      'Mostrar sobreposição de desempenho no OttoDex';
 
   @override
   String get uiDoNotSleepWhileRunningDextop =>
-      'Manter a tela acordada enquanto o Dextop está em execução';
+      'Manter a tela acordada enquanto o OttoDex está em execução';
 
   @override
   String get uiRealTimeDisplayOfFpsMemoryPower =>
@@ -4046,7 +4046,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get virtualPointerSoftwareDescription =>
-      'Usar o cursor de software original do Dextop';
+      'Usar o cursor de software original do OttoDex';
 
   @override
   String get virtualMouseScrollDirection => 'Direção de rolagem';
@@ -4103,7 +4103,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get displaySupportedResolutions => 'Resoluções compatíveis';
 
   @override
-  String get displayDextopResolutionTitle => 'Resolução da sessão do Dextop';
+  String get displayDextopResolutionTitle => 'Resolução da sessão do OttoDex';
 
   @override
   String get displayDextopResolutionSummary =>
@@ -4413,7 +4413,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get uiRunningAutoPlus => 'Em execução (Auto+)';
 
   @override
-  String get uiStartPhoneDextop => 'Iniciar o Dextop neste telefone';
+  String get uiStartPhoneDextop => 'Iniciar o OttoDex neste telefone';
 
   @override
   String get uiStopAndroidAuto => 'Parar (Android Auto)';
@@ -4446,7 +4446,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get uiUnavailable => 'Indisponível';
 
   @override
-  String get appName => 'Dextop';
+  String get appName => 'OttoDex';
 
   @override
   String get uiAndroid => 'Android';
@@ -4514,21 +4514,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Não foi possível abrir uma aplicação de e- mail';
 
   @override
-  String get reportTemplateTitle => 'Relatório do dispositivo Dextop';
+  String get reportTemplateTitle => 'Relatório do dispositivo OttoDex';
 
   @override
   String get reportNoNotes => 'Nenhum';
 
   @override
   String get reportNoSessionLog =>
-      'Nenhuma sessão completa do Dextop foi gravada ainda.';
+      'Nenhuma sessão completa do OttoDex foi gravada ainda.';
 
   @override
   String get reportFeatureStartup =>
       'Inicialização da aplicação e detecção do dispositivo';
 
   @override
-  String get reportFeatureSession => 'Iniciar sessão do Dextop';
+  String get reportFeatureSession => 'Iniciar sessão do OttoDex';
 
   @override
   String get reportFeatureVirtualDisplay => 'VirtualDisplay espelhando';
@@ -4612,7 +4612,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungPermanentWarning =>
-      'Essas configurações podem afetar permanentemente o Dextop e o ambiente de trabalho usado normalmente até que eles sejam reiniciados.';
+      'Essas configurações podem afetar permanentemente o OttoDex e o ambiente de trabalho usado normalmente até que eles sejam reiniciados.';
 
   @override
   String get samsungAcceptEnable => 'Aceitar e activar';
@@ -4625,7 +4625,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungSettingsIntro =>
-      'Alterações diretas dos valores do DeX ocultos quando as configurações do Samsung não reportam nenhuma exibição externa. As alterações afetam o Samsung DeX e as características correspondentes do Dextop.';
+      'Alterações diretas dos valores do DeX ocultos quando as configurações do Samsung não reportam nenhuma exibição externa. As alterações afetam o Samsung DeX e as características correspondentes do OttoDex.';
 
   @override
   String get samsungResolution => 'Resolução externa';
@@ -4656,7 +4656,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungInputLockedWhileRunning =>
-      'As configurações de entrada do Samsung conflitantes não podem ser alteradas enquanto o Dextop estiver em execução.';
+      'As configurações de entrada do Samsung conflitantes não podem ser alteradas enquanto o OttoDex estiver em execução.';
 
   @override
   String get samsungAutorunTouchpad => 'Iniciar o touchpad automaticamente';
@@ -4689,7 +4689,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungIncludePhoneDisplay =>
-      'Incluir o Dextop na topologia de exibição';
+      'Incluir o OttoDex na topologia de exibição';
 
   @override
   String get samsungMirrorPhoneDisplay => 'Exibição integrada do espelho';
@@ -4750,7 +4750,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungHelp_resolution =>
-      'Define o espaço de trabalho que o Samsung Desktop usa para desenhar aplicativos e janelas. Resoluções mais altas se encaixam em mais conteúdo, mas tornam os controles menores e aumentam a carga de renderização. Resoluções mais baixas favorecem a legibilidade e o desempenho. Isto é armazenado separadamente da resolução do Dextop.';
+      'Define o espaço de trabalho que o Samsung Desktop usa para desenhar aplicativos e janelas. Resoluções mais altas se encaixam em mais conteúdo, mas tornam os controles menores e aumentam a carga de renderização. Resoluções mais baixas favorecem a legibilidade e o desempenho. Isto é armazenado separadamente da resolução do OttoDex.';
 
   @override
   String get samsungHelp_screenZoom =>
@@ -4778,7 +4778,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungHelp_autorunTouchpad =>
-      'Quando ativado, o touchpad do Samsung abre automaticamente no telefone após a conexão, permitindo que o telefone funcione como um touchpad para laptop. Ele duplica o manuseio de entrada do ZXPROTECCT1QX, então esta opção está escondida enquanto o Dextop está rodando.';
+      'Quando ativado, o touchpad do Samsung abre automaticamente no telefone após a conexão, permitindo que o telefone funcione como um touchpad para laptop. Ele duplica o manuseio de entrada do ZXPROTECCT1QX, então esta opção está escondida enquanto o OttoDex está rodando.';
 
   @override
   String get samsungHelp_touchpadScrollDirection =>
@@ -4786,11 +4786,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungHelp_touchKeyboard =>
-      'Quando activado, o teclado no ecrã pode aparecer depois de seleccionar um campo de texto no modo de ecrã. É útil sem um teclado físico, mas sobrepõe- se ao tratamento de teclado Dextop, por isso fica escondido enquanto o Dextop está a correr.';
+      'Quando activado, o teclado no ecrã pode aparecer depois de seleccionar um campo de texto no modo de ecrã. É útil sem um teclado físico, mas sobrepõe- se ao tratamento de teclado OttoDex, por isso fica escondido enquanto o OttoDex está a correr.';
 
   @override
   String get samsungHelp_keyboardDex =>
-      'Quando habilitado, o teclado na tela permanece disponível mesmo com um teclado físico conectado. Isso ajuda com emoji, escrita e entrada de voz, mas reduz o espaço de trabalho e conflitos com o manuseio do Dextop IME.';
+      'Quando habilitado, o teclado na tela permanece disponível mesmo com um teclado físico conectado. Isso ajuda com emoji, escrita e entrada de voz, mas reduz o espaço de trabalho e conflitos com o manuseio do OttoDex IME.';
 
   @override
   String get samsungHelp_spenInputMode =>
@@ -4798,11 +4798,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungHelp_threeFingerGesture =>
-      'Executa a ação selecionada – como Apps, Casa, Recentes ou Voltar – quando Samsung detecta um gesto de três dedos. Dextop também usa três dedos para seus controles, então esta opção está escondida enquanto o Dextop está rodando.';
+      'Executa a ação selecionada – como Apps, Casa, Recentes ou Voltar – quando Samsung detecta um gesto de três dedos. OttoDex também usa três dedos para seus controles, então esta opção está escondida enquanto o OttoDex está rodando.';
 
   @override
   String get samsungHelp_fourFingerGesture =>
-      'Executa a ação selecionada do sistema a partir de um gesto de quatro dedos suportado touchpad. Ele pode acelerar a navegação, mas entra em conflito com a detecção multi-touch Dextop e é, portanto, escondido durante uma sessão Dextop.';
+      'Executa a ação selecionada do sistema a partir de um gesto de quatro dedos suportado touchpad. Ele pode acelerar a navegação, mas entra em conflito com a detecção multi-touch OttoDex e é, portanto, escondido durante uma sessão OttoDex.';
 
   @override
   String get samsungHelp_autoHideTaskbar =>
@@ -4810,7 +4810,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get samsungHelp_dexCommandArrow =>
-      'Quando ativado, o Samsung Desktop mostra uma seta para abrir controles de comando Samsung. Ele fornece acesso mais rápido às ações Samsung, mas pode sobrepor-se a sobreposições Dextop ou gestos de borda.';
+      'Quando ativado, o Samsung Desktop mostra uma seta para abrir controles de comando Samsung. Ele fornece acesso mais rápido às ações Samsung, mas pode sobrepor-se a sobreposições OttoDex ou gestos de borda.';
 
   @override
   String get samsungHelp_includePhoneDisplay =>
@@ -4893,7 +4893,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get keyboardThemesStartFirst =>
-      'Iniciar Dextop primeiro para mostrar a verdadeira sobreposição do laptop.';
+      'Iniciar OttoDex primeiro para mostrar a verdadeira sobreposição do laptop.';
 
   @override
   String get keyboardThemesAdd => 'Adicionar um tema personalizado';
@@ -4966,7 +4966,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get autoMatchPhoneOrientationDescription =>
-      'Quando o Dextop é mostrado no Auto a partir do espelho do lado do telefone, ajuste sua orientação para a relação de aspecto cabeça-unidade.';
+      'Quando o OttoDex é mostrado no Auto a partir do espelho do lado do telefone, ajuste sua orientação para a relação de aspecto cabeça-unidade.';
 
   @override
   String get autoExperimentalFeatures => 'Características experimentais';
@@ -4983,11 +4983,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'O Android Auto usa um ecrã de ecrã independente, de tamanho para a unidade de cabeça conectada.';
 
   @override
-  String get setupEmbeddedTitle => 'Configurar o acesso Dextop';
+  String get setupEmbeddedTitle => 'Configurar o acesso OttoDex';
 
   @override
   String get setupEmbeddedDescription =>
-      'Conecte o serviço de acesso integrado do Dextop. 1. Permitir notificações. 2. Abrir e ativar a depuração sem fio. 3. Toque em Par dispositivo com código de emparelhamento. 4. Insira o código de seis dígitos do Android no campo de notificação.';
+      'Conecte o serviço de acesso integrado do OttoDex. 1. Permitir notificações. 2. Abrir e ativar a depuração sem fio. 3. Toque em Par dispositivo com código de emparelhamento. 4. Insira o código de seis dígitos do Android no campo de notificação.';
 
   @override
   String get setupEmbeddedSetupDescription =>
@@ -5019,14 +5019,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get setupEmbeddedPair => 'Emparelhar e iniciar';
 
   @override
-  String get setupEmbeddedPairAndStart => 'Configurar o acesso Dextop';
+  String get setupEmbeddedPairAndStart => 'Configurar o acesso OttoDex';
 
   @override
-  String get setupEmbeddedIncluded => 'Dextop serviço de acesso incluído';
+  String get setupEmbeddedIncluded => 'OttoDex serviço de acesso incluído';
 
   @override
   String get setupEmbeddedConnectedDescription =>
-      'A permissão de acesso Dextop está pronta para ser usada.';
+      'A permissão de acesso OttoDex está pronta para ser usada.';
 
   @override
   String get setupEmbeddedConfigure => 'Depuração sem fio emparelhada';
@@ -5036,7 +5036,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get setupEmbeddedStartFailed =>
-      'Não foi possível iniciar o serviço de acesso Dextop';
+      'Não foi possível iniciar o serviço de acesso OttoDex';
 
   @override
   String get setupEmbeddedNotificationPermission => 'Permissão de notificação';
@@ -5081,7 +5081,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get experimentalCoverDisplayDescription =>
-      'Use Android ou uma sessão independente Dextop em uma tela de capa dobrável';
+      'Use Android ou uma sessão independente OttoDex em uma tela de capa dobrável';
 
   @override
   String get experimentalCoverDisplayUnavailable =>
@@ -5100,14 +5100,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get experimentalBlackBerryModeDescription =>
-      'Ativa no painel do Dextop um teclado compacto para celular inspirado em teclados físicos';
+      'Ativa no painel do OttoDex um teclado compacto para celular inspirado em teclados físicos';
 
   @override
   String get blackBerryAutoStart => 'Abrir automaticamente o modo BlackBerry';
 
   @override
   String get blackBerryAutoStartDescription =>
-      'Mostra automaticamente o teclado BlackBerry ao iniciar uma sessão do Dextop no modo retrato';
+      'Mostra automaticamente o teclado BlackBerry ao iniciar uma sessão do OttoDex no modo retrato';
 
   @override
   String get keyboardHaptics => 'Resposta tátil do teclado';
@@ -5138,15 +5138,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nativeCoverDisplayDescription =>
-      'Abra o Android ou crie uma sessão Dextop independente na tela externa';
+      'Abra o Android ou crie uma sessão OttoDex independente na tela externa';
 
   @override
   String get nativeCoverAndroidDescription =>
-      'Use a tela externa com o Android normal enquanto a sessão principal do Dextop continua.';
+      'Use a tela externa com o Android normal enquanto a sessão principal do OttoDex continua.';
 
   @override
   String get nativeCoverDextopDescription =>
-      'Crie uma sessão Dextop na tela externa, independente da sessão principal.';
+      'Crie uma sessão OttoDex na tela externa, independente da sessão principal.';
 
   @override
   String get nativeOpenCoverAndroid => 'Abrir o Android na tela externa';
@@ -5155,10 +5155,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nativeStopCoverAndroid => 'Encerrar sessão do Android';
 
   @override
-  String get nativeStartCoverDextop => 'Criar sessão Dextop na tela externa';
+  String get nativeStartCoverDextop => 'Criar sessão OttoDex na tela externa';
 
   @override
-  String get nativeStopCoverDextop => 'Encerrar sessão Dextop da tela externa';
+  String get nativeStopCoverDextop => 'Encerrar sessão OttoDex da tela externa';
 
   @override
   String get nativeCoverDisplayFailed =>
@@ -5231,15 +5231,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nativePhysicalMouseDemo =>
-      'Alterne o mouse físico entre o Android e o Dextop. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
+      'Alterne o mouse físico entre o Android e o OttoDex. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
 
   @override
   String get nativePhysicalKeyboardDemo =>
-      'Alterne o teclado físico entre o Android e o Dextop. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
+      'Alterne o teclado físico entre o Android e o OttoDex. Disponível em dispositivos compatíveis enquanto uma tela externa estiver conectada.';
 
   @override
   String get nativeTheThreeFingerGestureIsAnEssential =>
-      'O gesto de três dedos é essencial durante o uso do Dextop.\\nToque em um botão para ver sua função.';
+      'O gesto de três dedos é essencial durante o uso do OttoDex.\\nToque em um botão para ver sua função.';
 
   @override
   String get nativeAsusZenuiRogUiDesktop => 'Desktop ASUS ZenUI / ROG UI';
@@ -5252,26 +5252,26 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nativeAdjustTheVolumeOfPlaybackOnDextop =>
-      'Ajustar o volume de mídia no Dextop';
+      'Ajustar o volume de mídia no OttoDex';
 
   @override
   String get nativeSwitchBetweenPortraitAndLandscapeOrientationOf =>
-      'Alternar o Dextop entre retrato e paisagem';
+      'Alternar o OttoDex entre retrato e paisagem';
 
   @override
   String get nativeSwitchDextopResolutionAndDpi =>
-      'Alterar a resolução e o DPI do Dextop';
+      'Alterar a resolução e o DPI do OttoDex';
 
   @override
   String get nativePauseDextopAndReturnYourAndroidTo =>
-      'Pausar o Dextop e retornar o Android ao uso normal.';
+      'Pausar o OttoDex e retornar o Android ao uso normal.';
 
   @override
-  String get nativeTerminateYourDextopSession => 'Encerrar a sessão do Dextop';
+  String get nativeTerminateYourDextopSession => 'Encerrar a sessão do OttoDex';
 
   @override
   String get nativeAdjustTheBrightnessOfTheDesktopDisplay =>
-      'Ajustar o brilho da tela do Dextop';
+      'Ajustar o brilho da tela do OttoDex';
 
   @override
   String get nativeHonorMagicosDesktop => 'Desktop HONOR MagicOS';
@@ -5481,14 +5481,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nativeOpenDextopWithYourSavedAppPlacement =>
-      'Abrir o Dextop com a disposição de aplicativos salva';
+      'Abrir o OttoDex com a disposição de aplicativos salva';
 
   @override
   String get nativeSaveAndApply => 'Salvar e aplicar';
 
   @override
   String get nativeFailedToSaveUnableToRetrieveRunning =>
-      'Falha ao salvar: não foi possível obter os aplicativos em execução no Dextop.';
+      'Falha ao salvar: não foi possível obter os aplicativos em execução no OttoDex.';
 
   @override
   String get nativeFailedToSaveFailedToWriteTo =>
@@ -5502,7 +5502,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nativeNoSavedWorkspaces => 'Nenhum espaço de trabalho salvo';
 
   @override
-  String get nativePleaseStartDextopFirst => 'Inicie o Dextop primeiro';
+  String get nativePleaseStartDextopFirst => 'Inicie o OttoDex primeiro';
 
   @override
   String get nativeReconnect => 'Reconectar';
@@ -5563,7 +5563,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nativeSendsTheTouchedPositionDirectlyToDextop =>
-      'Envia a posição tocada diretamente ao Dextop como um toque';
+      'Envia a posição tocada diretamente ao OttoDex como um toque';
 
   @override
   String get nativeAddAndApply => 'Adicionar e aplicar';
@@ -5605,21 +5605,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get appUpdatedMessage =>
-      'O Dextop foi atualizado para a versão mais recente.';
+      'O OttoDex foi atualizado para a versão mais recente.';
 
   @override
-  String get androidSwipeImeLabel => 'Entrada por deslize do Dextop';
+  String get androidSwipeImeLabel => 'Entrada por deslize do OttoDex';
 
   @override
   String get androidAccessibilityServiceDescription =>
-      'Controla a tela virtual, a entrada e o painel de controle do Dextop';
+      'Controla a tela virtual, a entrada e o painel de controle do OttoDex';
 
   @override
   String get androidEmbeddedPairingChannel =>
       'Configuração de acesso integrado';
 
   @override
-  String get androidEmbeddedPairingTitle => 'Parear o Dextop';
+  String get androidEmbeddedPairingTitle => 'Parear o OttoDex';
 
   @override
   String get androidEmbeddedPairingNotificationText =>
@@ -5637,11 +5637,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get androidEmbeddedPairingSuccessMessage =>
-      'O acesso do Dextop está conectado. Volte ao Dextop.';
+      'O acesso do OttoDex está conectado. Volte ao OttoDex.';
 
   @override
   String get androidEmbeddedPairingFailed =>
-      'Não foi possível conectar o Dextop';
+      'Não foi possível conectar o OttoDex';
 
   @override
   String get androidEmbeddedPairingInvalidCode =>
@@ -5676,25 +5676,25 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Usa o Samsung DeX ou as janelas de área de trabalho do Android como fornecidos pelo sistema';
 
   @override
-  String get windowManagerPlasma => 'Dextop Plasma (WM próprio)';
+  String get windowManagerPlasma => 'OttoDex Plasma (WM próprio)';
 
   @override
   String get windowManagerPlasmaDescription =>
-      'O Dextop desenha uma área de trabalho no estilo KDE Plasma 6 com painel, decorações de janela, mosaico e áreas virtuais';
+      'O OttoDex desenha uma área de trabalho no estilo KDE Plasma 6 com painel, decorações de janela, mosaico e áreas virtuais';
 
   @override
-  String get windowManagerPlasmaV2 => 'Dextop Plasma v2 (WM com composição)';
+  String get windowManagerPlasmaV2 => 'OttoDex Plasma v2 (WM com composição)';
 
   @override
   String get windowManagerPlasmaV2Description =>
-      'Executa cada app em sua própria tela virtual e o mostra em uma janela Breeze desenhada pelo Dextop: arrastar, redimensionar, animações e áreas de trabalho virtuais acontecem dentro do Dextop. O painel controla redes, áudio e energia.';
+      'Executa cada app em sua própria tela virtual e o mostra em uma janela Breeze desenhada pelo OttoDex: arrastar, redimensionar, animações e áreas de trabalho virtuais acontecem dentro do OttoDex. O painel controla redes, áudio e energia.';
 
   @override
   String get windowManagerAppliedLive =>
       'Aplicado à área de trabalho em execução';
 
   @override
-  String get plasmaSettingsTitle => 'Configurações do Dextop Plasma';
+  String get plasmaSettingsTitle => 'Configurações do OttoDex Plasma';
 
   @override
   String get plasmaSettingsSummary =>
@@ -5816,7 +5816,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get nativePlasmaDeviceSpeaker => 'Alto-falante do dispositivo';
 
   @override
-  String get nativePlasmaDextopSettings => 'Configurações do Dextop';
+  String get nativePlasmaDextopSettings => 'Configurações do OttoDex';
 
   @override
   String get nativePlasmaDischarging => 'Descarregando';
@@ -5937,7 +5937,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get nativePlasmaShuttingDownIn =>
-      'Desligando o Dextop em %1\$d segundos';
+      'Desligando o OttoDex em %1\$d segundos';
 
   @override
   String get nativePlasmaSleep => 'Suspender';
@@ -6104,7 +6104,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get linuxRequiresPlasma =>
-      'O Linux só está disponível com o Dextop Plasma v2.';
+      'O Linux só está disponível com o OttoDex Plasma v2.';
 
   @override
   String get linuxSwitchToPlasma => 'Mudar para o Plasma v2';
@@ -6135,7 +6135,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get linuxStorageNote =>
-      'Os contêineres ficam em /data/local/tmp/dextop/linux e permanecem após desinstalar o Dextop. Exclua-os aqui quando não precisar mais.';
+      'Os contêineres ficam em /data/local/tmp/dextop/linux e permanecem após desinstalar o OttoDex. Exclua-os aqui quando não precisar mais.';
 
   @override
   String get linuxInstall => 'Instalar';
@@ -6192,7 +6192,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get linuxStartPlasmaFirst =>
-      'Inicie primeiro o Dextop com o Plasma v2.';
+      'Inicie primeiro o OttoDex com o Plasma v2.';
 
   @override
   String get nativePlasmaShowKeyboard => 'Mostrar teclado';
@@ -6519,11 +6519,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get linuxWmDefaultDescription =>
-      'Segue o tipo do contêiner (DroidDeck para o runtime DroidDeck, Dextop nos demais)';
+      'Segue o tipo do contêiner (DroidDeck para o runtime DroidDeck, OttoDex nos demais)';
 
   @override
   String get linuxWmDextopDescription =>
-      'Xvfb com o gerenciamento de janelas do Dextop: uma janela por app e uma área de trabalho IceWM';
+      'Xvfb com o gerenciamento de janelas do OttoDex: uma janela por app e uma área de trabalho IceWM';
 
   @override
   String get linuxWmDroidDeckDescription =>
@@ -6628,7 +6628,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get uiShortcutUnsupported =>
-      'Este launcher não suporta atalhos fixados. Mantenha pressionado o ícone do Dextop e escolha “Iniciar Dextop”.';
+      'Este launcher não suporta atalhos fixados. Mantenha pressionado o ícone do OttoDex e escolha “Iniciar OttoDex”.';
 
   @override
   String uiShortcutFailed(String error) {
@@ -6640,17 +6640,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get uiShortcutAdded =>
-      'Adicionado à tela inicial. Toque para iniciar ou parar a tela virtual do Dextop.';
+      'Adicionado à tela inicial. Toque para iniciar ou parar a tela virtual do OttoDex.';
 
   @override
   String get nativeShortcutStartDisplayLong =>
-      'Iniciar ou parar a tela virtual do Dextop';
+      'Iniciar ou parar a tela virtual do OttoDex';
 
   @override
-  String get nativeShortcutStartDisplay => 'Iniciar Dextop';
+  String get nativeShortcutStartDisplay => 'Iniciar OttoDex';
 
   @override
-  String get androidDisplayTileLabel => 'Tela Dextop';
+  String get androidDisplayTileLabel => 'Tela OttoDex';
 
   @override
   String get nativeVirtualPointerStoppedReconnecting =>

@@ -229,7 +229,7 @@ internal class BookSettingsContent(
         val preview = remember(dark) { BookTheme.wallpaper(640, 360, dark) }
         Section(tr("uiWallpaper"))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(bottom = 24.dp)) {
-            WallpaperChoice(Modifier.weight(1f), "Dextop Book", preview, settings.wallpaper != "system") {
+            WallpaperChoice(Modifier.weight(1f), "OttoDex Book", preview, settings.wallpaper != "system") {
                 apply(settings.copy(wallpaper = "plasma"))
             }
             WallpaperChoice(Modifier.weight(1f), tr("uiPhoneWallpaper"), null, settings.wallpaper == "system") {

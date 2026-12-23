@@ -7,7 +7,7 @@ import 'linux_expressive.dart';
 /// Whether the user has read and accepted the full-privilege warning.
 const _acceptedKey = 'linux_privileged_warning_accepted';
 
-/// Whether full privilege can be chosen: Dextop's initial setup is complete and its
+/// Whether full privilege can be chosen: OttoDex's initial setup is complete and its
 /// privileged access (Shizuku, Stellar or the built-in binder) is running, granted and
 /// holds WRITE_SECURE_SETTINGS. Linux-only use leaves these unset.
 Future<bool> linuxPrivilegeReady() async {

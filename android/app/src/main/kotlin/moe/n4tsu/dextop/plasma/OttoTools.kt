@@ -335,6 +335,6 @@ internal object OttoBackup {
             }
             editor.apply()
         }
-        return "Importado. Cierra Dextop por completo y ábrelo de nuevo."
+        return "Importado. Cierra OttoDex por completo y ábrelo de nuevo."
     }
 }

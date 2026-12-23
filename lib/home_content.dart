@@ -1,7 +1,7 @@
 part of 'main.dart';
 
 extension _HomeContent on _HomeScreenState {
-  /// Home while only Linux is set up: an invitation to finish Dextop's setup.
+  /// Home while only Linux is set up: an invitation to finish OttoDex's setup.
   Widget linuxOnlyOverview() {
     final theme = Theme.of(context);
     return Center(

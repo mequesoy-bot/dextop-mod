@@ -1589,7 +1589,7 @@ internal class DextopAutoView(context: Context, private val host: AutoUiHost) : 
         section(body, tr("uiAbout"))
         group(body, listOf(
             settingRow(tr("uiConnectedFrom"), mode.ifEmpty { "—" }, Glyph.COMPUTER),
-            settingRow("Dextop", moe.n4tsu.dextop.BuildConfig.VERSION_NAME, Glyph.INFO),
+            settingRow("OttoDex", moe.n4tsu.dextop.BuildConfig.VERSION_NAME, Glyph.INFO),
             settingRow(tr("uiDevicef42c98f9"), "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}", Glyph.COMPUTER),
         ))
         return pageFrame(body, scroll = true)

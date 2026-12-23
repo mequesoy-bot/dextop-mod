@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart' as mui;
 
 import '../expressive/dextop_expressive.dart';
 
-/// Hosts Material 3 Expressive widgets inside Dextop's app.
+/// Hosts Material 3 Expressive widgets inside OttoDex's app.
 class LinuxExpressive extends StatelessWidget {
   const LinuxExpressive({super.key, required this.child});
 

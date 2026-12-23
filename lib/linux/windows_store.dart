@@ -285,7 +285,7 @@ class _WindowsIcon extends StatelessWidget {
   }
 }
 
-/// A Windows application's page: what it is, which installer Dextop uses, and its actions.
+/// A Windows application's page: what it is, which installer OttoDex uses, and its actions.
 class WindowsAppPage extends StatefulWidget {
   const WindowsAppPage({super.key, required this.store, required this.package});
 

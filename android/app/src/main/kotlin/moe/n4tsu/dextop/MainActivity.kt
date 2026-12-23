@@ -911,7 +911,7 @@ open class MainActivity : FlutterActivity() {
                 (!useEmbedded && providers.size > 1 && providers.none { it.packageName == savedProvider }),
             "privilegeProvider" to provider,
             "privilegeProviderId" to (selected?.packageName ?: provider),
-            "privilegeProviderName" to if (useEmbedded) "Dextop" else selected?.displayName ?: "Shizuku",
+            "privilegeProviderName" to if (useEmbedded) "OttoDex" else selected?.displayName ?: "Shizuku",
             "privilegeProviders" to providers.map {
                 mapOf("id" to it.packageName, "name" to it.displayName, "kind" to it.kind)
             },

@@ -8,7 +8,7 @@ import '../l10n/inline_text.dart';
 import 'linux_progress_dialog.dart';
 import 'linux_widgets.dart';
 
-/// What the container's full desktop ("Open desktop") runs: Dextop's IceWM, KDE Plasma
+/// What the container's full desktop ("Open desktop") runs: OttoDex's IceWM, KDE Plasma
 /// (experimental, installed when chosen through the Store's apt job) or the user's own command
 /// (LinuxDesktopSessions).
 class LinuxDesktopSessionSettings extends StatefulWidget {

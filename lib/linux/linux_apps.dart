@@ -336,7 +336,7 @@ class LinuxAppList extends ChangeNotifier {
 
   /// Removes the package that installed [entry]; false when none was found or apt failed.
   static Future<bool> uninstall(LinuxAppEntry entry) async {
-    // An AppImage Dextop unpacked has no package: its files and entry are removed.
+    // An AppImage OttoDex unpacked has no package: its files and entry are removed.
     if (entry.desktopId.startsWith('dextop-appimage-')) {
       return await _channel.invokeMethod<bool>('removeAppImage', {
             'id': entry.container,
@@ -385,7 +385,7 @@ class LinuxAppList extends ChangeNotifier {
   }
 
   /// Whether to install the launcher without Android's confirmation (Shizuku, Stellar or
-  /// Dextop's built-in access): asked the first time, then as set in the Linux settings.
+  /// OttoDex's built-in access): asked the first time, then as set in the Linux settings.
   /// Null when the question was dismissed.
   static Future<bool?> _silentInstall(BuildContext context) async {
     final info =

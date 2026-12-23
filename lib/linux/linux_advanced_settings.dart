@@ -21,7 +21,7 @@ class _LinuxAdvancedSettingsPageState extends State<LinuxAdvancedSettingsPage> {
   String? error;
   bool saving = false;
 
-  /// Full privilege needs Dextop's setup; until then only Android can be chosen.
+  /// Full privilege needs OttoDex's setup; until then only Android can be chosen.
   bool privilegeReady = false;
 
   /// False in the Google Play build, which has no full privilege to choose.

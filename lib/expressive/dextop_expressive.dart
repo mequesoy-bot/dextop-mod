@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart' as mui;
 
 import '../l10n/inline_text.dart';
 
-/// Soft Material 3 Expressive theme host for the entire Dextop application.
+/// Soft Material 3 Expressive theme host for the entire OttoDex application.
 ///
 /// Uses the Android OS Material You dynamic colour scheme when available
 /// (falling back to `DynamicSchemeVariant.tonalSpot`), generous 24–28dp rounded
@@ -16,7 +16,7 @@ class DextopExpressive extends StatelessWidget {
 
   final Widget child;
 
-  /// Seed colour for Dextop's theme: system Material You accent when known,
+  /// Seed colour for OttoDex's theme: system Material You accent when known,
   /// soft Iris purple fallback otherwise.
   static Color seed = const Color(0xff6750a4);
 

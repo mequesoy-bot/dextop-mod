@@ -13,10 +13,10 @@ class _DextopAppState extends State<DextopApp> {
   bool? desktopWindow;
 
   /// Setup skipped from its first page to use only Linux (the Android execution mode):
-  /// the home screen opens with the Dextop desktop features locked until setup is done.
+  /// the home screen opens with the OttoDex desktop features locked until setup is done.
   var linuxOnly = false;
 
-  /// Shown on an external display (DeX, Dextop's desktop): a window with a title bar
+  /// Shown on an external display (DeX, OttoDex's desktop): a window with a title bar
   /// and no status bar, although Android still reports a status bar inset.
   bool externalDisplay = false;
 
@@ -77,7 +77,7 @@ class _DextopAppState extends State<DextopApp> {
     }
   }
 
-  /// Leaves the Linux-only home for Dextop's full setup.
+  /// Leaves the Linux-only home for OttoDex's full setup.
   Future<void> startFullSetup() async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool('linux_only_mode', false);
@@ -353,7 +353,7 @@ class NativeBridge {
         'percent': percent,
       });
 
-  /// Re-reads Dextop Plasma appearance preferences on the running desktop.
+  /// Re-reads OttoDex Plasma appearance preferences on the running desktop.
   Future<void> plasmaSettingsChanged() =>
       channel.invokeMethod('plasmaSettingsChanged');
 
@@ -376,10 +376,10 @@ class NativeBridge {
       await channel.invokeMapMethod<String, dynamic>('consumeShortcutAction');
 
   /// Closes the activity after a control-center start handed the screen to the
-  /// Dextop overlay.
+  /// OttoDex overlay.
   Future<void> finishActivity() => channel.invokeMethod('finishActivity');
 
-  /// Asks the launcher to place the "start Dextop" shortcut on the home
+  /// Asks the launcher to place the "start OttoDex" shortcut on the home
   /// screen. Completes once the launcher accepts the request; the confirmed
   /// outcome arrives on [pinResults].
   Future<bool> pinShortcut() async =>

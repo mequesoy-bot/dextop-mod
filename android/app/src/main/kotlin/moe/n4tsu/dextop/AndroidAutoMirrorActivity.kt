@@ -295,7 +295,7 @@ class AndroidAutoMirrorActivity : Activity(), SurfaceHolder.Callback {
         }
         scroll.addView(panel, FrameLayout.LayoutParams(-1, -2))
 
-        panel.addView(label("Dextop", 28f, Color.WHITE, true), LinearLayout.LayoutParams(-1, -2))
+        panel.addView(label("OttoDex", 28f, Color.WHITE, true), LinearLayout.LayoutParams(-1, -2))
         panel.addView(
             label(localized("uiAndroidAuto"), 16f, Color.rgb(193, 187, 207), false),
             LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2) }

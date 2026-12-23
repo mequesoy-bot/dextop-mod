@@ -116,7 +116,7 @@ internal class DeviceDiagnostics(private val context: Context) {
             "shizuku" to shizukuGranted,
             "privilegeProvider" to privilegeProvider,
             "privilegeProviderName" to when (privilegeProvider) {
-                "embedded" -> "Dextop"
+                "embedded" -> "OttoDex"
                 "stellar" -> "Stellar"
                 else -> selectedExternal?.applicationInfo?.let {
                     context.packageManager.getApplicationLabel(it).toString()

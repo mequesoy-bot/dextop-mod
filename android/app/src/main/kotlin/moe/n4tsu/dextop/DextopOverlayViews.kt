@@ -453,7 +453,7 @@ internal class FloatingMenuButton(
     private var dragging = false
 
     init {
-        contentDescription = "Dextop menu"
+        contentDescription = "OttoDex menu"
     }
 
     override fun onDraw(canvas: Canvas) {

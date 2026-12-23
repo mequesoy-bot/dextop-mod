@@ -21,7 +21,7 @@ class DextopSetupPage extends StatefulWidget {
 
   final VoidCallback onCompleted;
 
-  /// Skips the Dextop setup and opens the Linux tab in the Android execution mode.
+  /// Skips the OttoDex setup and opens the Linux tab in the Android execution mode.
   final VoidCallback? onLinuxOnly;
 
   @override
@@ -371,7 +371,7 @@ class _DextopSetupPageState extends State<DextopSetupPage>
     widget.onCompleted();
   }
 
-  /// Linux only: no Dextop permissions, so Linux runs with ordinary app permissions.
+  /// Linux only: no OttoDex permissions, so Linux runs with ordinary app permissions.
   Future<void> openLinuxOnly() async {
     if (loading) return;
     final accepted = await M3EDialog.show<bool>(
@@ -1073,7 +1073,7 @@ class _DextopSetupPageState extends State<DextopSetupPage>
             info(
               l.desktopUi,
               status['defaultWindowManager'] == 'dextop_book'
-                  ? 'Dextop Book'
+                  ? 'OttoDex Book'
                   : '${status['desktopMode'] ?? l.loadingLabel}',
             ),
             info(l.detectedResolution, detectedResolution()),

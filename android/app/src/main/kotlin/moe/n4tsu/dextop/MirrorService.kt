@@ -976,7 +976,7 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
         fun cardexWorkspaces(): String = instance?.workspaceJson()?.toString() ?: "[]"
 
         fun saveCardexWorkspace(): String? = instance?.saveCurrentWorkspace()
-            ?: "Dextop session is unavailable"
+            ?: "OttoDex session is unavailable"
 
         fun launchCardexWorkspace(id: String): Boolean {
             val service = instance ?: return false
@@ -1125,7 +1125,7 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
             gravity = Gravity.TOP or Gravity.START
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             fitInsetsTypes = 0
-            title = "Dextop Menu Button"
+            title = "OttoDex Menu Button"
         }
     }
     private val hideFloatingMenuButton = Runnable { setFloatingMenuButtonShown(false) }
@@ -12482,7 +12482,7 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
                     if (desktopEnvironment.id == XIAOMI_PROFILE) applyXiaomiDesktopDensity(displayId, density)
                 },
                 publicDisplay = true,
-                name = "Dextop Desktop",
+                name = "OttoDex Desktop",
             )
             phoneOwnedDisplay = owned
             val display = getSystemService(DisplayManager::class.java).getDisplay(owned.displayId)

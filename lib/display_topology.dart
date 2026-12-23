@@ -139,7 +139,7 @@ class DisplaySettingsPage extends StatelessWidget {
   );
 }
 
-/// How a connected external screen shows the Dextop desktop, as in a desktop OS's display
+/// How a connected external screen shows the OttoDex desktop, as in a desktop OS's display
 /// settings: the phone only, the external screen only, duplicated, or extended across both.
 /// Nothing changes until the user picks here.
 class ExternalDisplayModeCard extends StatefulWidget {
@@ -1628,7 +1628,7 @@ class _TopologyDisplay {
   final bool dextopOverlay;
   final bool primary;
 
-  /// 1 (phone) or 2 (external) on Dextop's extended desktop, which Dextop arranges itself.
+  /// 1 (phone) or 2 (external) on OttoDex's extended desktop, which OttoDex arranges itself.
   final int? extendedScreen;
   final int scalePercent;
   final List<int> scalePercents;

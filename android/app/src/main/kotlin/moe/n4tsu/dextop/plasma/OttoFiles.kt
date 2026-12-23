@@ -37,7 +37,7 @@ internal object OttoFiles {
     private var folder by mutableStateOf(File("/storage/emulated/0"))
 
     @Composable
-    fun Content(context: Context, host: BookHost) {
+    fun Content(context: Context, host: BookHost, play: (File) -> Unit) {
         val colors = MaterialTheme.colorScheme
         val scope = rememberCoroutineScope()
         var entries by remember { mutableStateOf<List<File>>(emptyList()) }
@@ -67,6 +67,7 @@ internal object OttoFiles {
         fun typed(): File? = name.trim().takeIf { it.isNotEmpty() && '/' !in it && it != "." && it != ".." }
             ?.let { File(folder, it) }?.takeIf { !it.exists() }
         fun open(file: File) {
+            if (OttoPlayer.handles(file)) { play(file); return }
             MediaScannerConnection.scanFile(context, arrayOf(file.path), null) { _, uri ->
                 Handler(Looper.getMainLooper()).post {
                     if (uri == null) { message = "Este archivo no se puede abrir desde aquí."; return@post }

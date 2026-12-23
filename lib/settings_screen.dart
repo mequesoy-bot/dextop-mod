@@ -97,7 +97,7 @@ extension _SettingsContent on _HomeScreenState {
                   _categoryTile(
                     M3EIcons.info_outline_rounded,
                     l.appInfo,
-                    appVersion.isEmpty ? 'Dextop' : 'Dextop $appVersion',
+                    appVersion.isEmpty ? 'OttoDex' : 'OttoDex $appVersion',
                     () => Navigator.of(context).push(
                       dextopRoute<void>(
                         AppInfoPage(
@@ -197,7 +197,7 @@ extension _SettingsContent on _HomeScreenState {
         'about',
         M3EIcons.info_outline_rounded,
         l.appInfo,
-        appVersion.isEmpty ? 'Dextop' : 'Dextop $appVersion',
+        appVersion.isEmpty ? 'OttoDex' : 'OttoDex $appVersion',
       ),
     ];
     final colors = Theme.of(context).colorScheme;
@@ -496,7 +496,7 @@ extension _SettingsContent on _HomeScreenState {
         ),
       };
 
-  /// Settings that need Dextop's setup are unavailable while only Linux is set up.
+  /// Settings that need OttoDex's setup are unavailable while only Linux is set up.
   VoidCallback? _unlessLinuxOnly(VoidCallback action) =>
       widget.linuxOnly ? null : action;
 
@@ -658,9 +658,9 @@ extension _SettingsContent on _HomeScreenState {
 
   String _windowManagerLabel(AppLocalizations l, String value) =>
       switch (value) {
-        'dextop_plasma' => 'Dextop Book',
-        'dextop_plasma_v2' => 'Dextop Book',
-        'dextop_book' => 'Dextop Book',
+        'dextop_plasma' => 'OttoDex Book',
+        'dextop_plasma_v2' => 'OttoDex Book',
+        'dextop_book' => 'OttoDex Book',
         _ => l.windowManagerSystem,
       };
 

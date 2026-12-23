@@ -14,10 +14,10 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final bool desktopWindow;
 
-  /// Dextop's setup was skipped for Linux only: the desktop features stay locked.
+  /// OttoDex's setup was skipped for Linux only: the desktop features stay locked.
   final bool linuxOnly;
 
-  /// Opens Dextop's full setup from the Linux-only home.
+  /// Opens OttoDex's full setup from the Linux-only home.
   final VoidCallback? onStartSetup;
 
   @override
@@ -567,7 +567,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (mounted) {
       WidgetsBinding.instance.addPostFrameCallback((_) => loadHomeAppIcons());
     }
-    // The desktop cannot start before Dextop's setup: tiles and shortcuts wait for it.
+    // The desktop cannot start before OttoDex's setup: tiles and shortcuts wait for it.
     if (mounted && !widget.linuxOnly) await _consumeTileAction();
     if (mounted) {
       homeInitialized = true;
@@ -1580,7 +1580,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// A tablet-sized window (DeX, a tablet, an unfolded phone, or Dextop's own desktop
+  /// A tablet-sized window (DeX, a tablet, an unfolded phone, or OttoDex's own desktop
   /// in landscape): navigation moves to a rail and pages use the width.
   bool get wideLayout =>
       MediaQuery.sizeOf(context).width >= 840 ||
@@ -1596,7 +1596,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       1 => LinuxPage(
         key: const ValueKey('linux'),
         onSwitchToPlasmaV2: () => setWindowManager('dextop_book'),
-        // Linux only: privilege comes with Dextop's full setup, started from Home.
+        // Linux only: privilege comes with OttoDex's full setup, started from Home.
         onSetupPrivilege: widget.linuxOnly ? null : connect,
         privilegeConnectionLabel: privilegeConnectionLabel,
       ),

@@ -476,6 +476,7 @@ internal class BookUi(
         "notifications" -> compose { Shadowed { panels.Notifications(notifications) } }
         "clock" -> { panels.resetCalendar(); compose { Shadowed { panels.CalendarPanel() } } }
         "media" -> compose { Shadowed { panels.MediaPanel() } }
+        "tools" -> compose { Shadowed { ToolsPanel() } }
         "rename" -> compose { Shadowed { RenamePanel() } }
         "taskbar" -> compose {
             Shadowed {
@@ -1666,6 +1667,7 @@ internal class BookUi(
     }
 
     private fun closeWindow(window: BookWindow) {
+        if (window.kind == "player") OttoPlayer.release()
         bookWindows.remove(window)
         updateBookFocus()
     }
@@ -1683,6 +1685,8 @@ internal class BookUi(
     private fun windowTitle(kind: String) = when (kind) {
         "settings" -> tr("uiDextopBookSettings")
         "tools" -> "Herramientas"
+        "player" -> "Reproductor"
+        "mapper" -> "Mapeador de juegos"
         "terminal" -> "Terminal ADB"
         "tasks" -> "Administrador de tareas"
         "recorder" -> "Grabadora de pantalla"
@@ -1701,6 +1705,9 @@ internal class BookUi(
             "tasks" -> "M3,13h4v8H3zM10,3h4v18h-4zM17,8h4v13h-4z"
             "recorder" -> "M12,4a8,8 0,1 1,0 16a8,8 0,1 1,0 -16z"
             "files" -> "M3,5h7l2,2h9v12H3z"
+            "player" -> "M7,4l13,8l-13,8z"
+            // A game pad.
+            "mapper" -> "M6,7h12a5,5 0,0 1,0 10h-2l-2,-2h-4l-2,2H6a5,5 0,0 1,0 -10z"
             else -> null
         }
         if (data == null) {
@@ -1725,18 +1732,13 @@ internal class BookUi(
     @Composable
     private fun ToolsButton() {
         val colors = MaterialTheme.colorScheme
-        val window = bookWindows.firstOrNull { it.kind == "tools" }
         var anchor = RectF()
         Box(
             Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
-                .background(if (window != null) colors.onSurface.copy(alpha = .12f) else Color.Transparent)
-                .onScreen { anchor = it; window?.dockIcon = it }
+                .background(if (openPanel == "tools") colors.onSurface.copy(alpha = .12f) else Color.Transparent)
+                .onScreen { anchor = it }
                 .pointerButtons(onHover = { if (it) showTooltip(windowTitle("tools"), anchor) else hideTooltip() })
-                .clickable {
-                    hideTooltip()
-                    val top = bookWindows.lastOrNull() === window
-                    if (window != null && !window.minimized && top) closeWindow(window) else openWindow("tools")
-                },
+                .clickable { hideTooltip(); chrome.openBookPanel("tools", anchor) },
             contentAlignment = Alignment.Center,
         ) { KindIcon("tools", if (OttoRec.recording) colors.error else colors.primary, 28.dp) }
     }
@@ -1747,23 +1749,38 @@ internal class BookUi(
         updateBookFocus()
     }
 
+    /** Tools as a control centre: tiles in a panel above the taskbar. */
     @Composable
-    private fun ToolsContent() {
+    private fun ToolsPanel() {
         val colors = MaterialTheme.colorScheme
-        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("terminal", "tasks", "recorder", "files").forEach { kind ->
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.surfaceContainerHigh)
-                        .clickable {
-                            bookWindows.firstOrNull { it.kind == "tools" }?.let(::closeWindow)
-                            openWindow(kind)
-                        }.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    KindIcon(kind, colors.primary, 28.dp)
-                    Text(windowTitle(kind), style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+        @Composable
+        fun tile(kind: String, title: String, on: Boolean, modifier: Modifier, action: () -> Unit) {
+            Row(
+                modifier.clip(RoundedCornerShape(20.dp))
+                    .background(if (on) colors.primary else colors.surfaceContainerHighest)
+                    .clickable { host.closePanel(); action() }.padding(horizontal = 14.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                val tint = if (on) colors.onPrimary else colors.onSurface
+                KindIcon(kind, tint, 24.dp)
+                Text(title, style = MaterialTheme.typography.labelLarge, color = tint, maxLines = 2)
+            }
+        }
+        val tiles = listOf("terminal" to "Terminal ADB", "tasks" to "Tareas", "files" to "Archivos",
+            "player" to "Reproductor", "recorder" to "Grabadora", "mapper" to "Mapeador")
+        BookPanelSurface(380.dp) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("OttoDex", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+                tiles.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { (kind, title) ->
+                            tile(kind, title, kind == "mapper" && OttoMapper.active, Modifier.weight(1f)) { openWindow(kind) }
+                        }
+                    }
                 }
+                tile("recorder", if (OttoRec.recording) "Detener grabación" else "Grabar ahora", OttoRec.recording,
+                    Modifier.fillMaxWidth()) { OttoRec.toggle(context, host) { minimizeAll() } }
             }
         }
     }
@@ -1863,9 +1880,10 @@ internal class BookUi(
                             "settings" -> settingsContent.Content()
                             "terminal" -> OttoTerminal.Content(host)
                             "tasks" -> OttoTasks.Content(context, host)
-                            "tools" -> ToolsContent()
+                            "player" -> OttoPlayer.Content()
+                            "mapper" -> OttoMapper.Content(context, host)
                             "recorder" -> OttoRec.Content(context, host) { minimizeAll() }
-                            "files" -> OttoFiles.Content(context, host)
+                            "files" -> OttoFiles.Content(context, host) { file -> OttoPlayer.play(file); openWindow("player") }
                             else -> picker.Content()
                         }
                     }

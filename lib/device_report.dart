@@ -169,7 +169,7 @@ class _DeviceReportPageState extends State<DeviceReportPage> {
     }
     buffer
       ..writeln()
-      ..writeln('### Last Dextop session log')
+      ..writeln('### Last OttoDex session log')
       ..writeln()
       ..writeln('```text')
       ..writeln(

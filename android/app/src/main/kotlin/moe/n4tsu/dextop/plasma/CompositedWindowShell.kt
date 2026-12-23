@@ -4550,6 +4550,63 @@ internal abstract class CompositedWindowShell(
         windows.firstOrNull { it.id == activeId && it.ottoFull }?.let(::toggleOttoFull)
     }
 
+    private var ottoEditor: OttoEditor? = null
+
+    private fun mapperWindow() = windows.firstOrNull {
+        it.id == activeId && !it.minimized && !it.closing && it.linuxContainer == null && it.displayId >= 0
+    }
+
+    override fun mapperTarget(): String? = mapperWindow()?.packageName
+
+    override fun mapperToggle() {
+        val pkg = mapperWindow()?.packageName ?: return
+        if (OttoMapper.active && OttoMapper.activePackage == pkg) OttoMapper.stop() else OttoMapper.start(service, pkg)
+        bookUi?.minimizeAll()
+    }
+
+    override fun mapperEdit() {
+        val window = mapperWindow() ?: return
+        val root = popupLayer.parent as? FrameLayout ?: return
+        if (ottoEditor != null) return
+        OttoMapper.stop()
+        bookUi?.minimizeAll()
+        val pkg = window.packageName
+        val profile = OttoMapper.load(service, pkg)
+        val editor = OttoEditor(root.context, profile) {
+            ottoEditor?.let(root::removeView)
+            ottoEditor = null
+            OttoMapper.save(service, pkg, profile)
+            OttoMapper.start(service, pkg)
+        }
+        // Exactly over the game's picture.
+        val content = IntArray(2).also(window.view.content::getLocationInWindow)
+        val origin = IntArray(2).also(root::getLocationInWindow)
+        root.addView(editor, FrameLayout.LayoutParams(window.view.content.width, window.view.content.height).apply {
+            leftMargin = content[0] - origin[0]
+            topMargin = content[1] - origin[1]
+        })
+        ottoEditor = editor
+    }
+
+    private fun ottoMapperKey(event: KeyEvent): Boolean {
+        val down = event.action == KeyEvent.ACTION_DOWN
+        ottoEditor?.let { editor ->
+            if (down && event.repeatCount == 0) {
+                if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) editor.finish() else editor.assign(event.keyCode)
+            }
+            return true
+        }
+        if (!OttoMapper.active) return false
+        val window = mapperWindow()
+        // Shortcuts, Book's windows and other apps keep their keys.
+        if (window == null || window.packageName != OttoMapper.activePackage || bookFocus || popup != null ||
+            event.isMetaPressed || (event.isCtrlPressed && event.isAltPressed)) {
+            OttoMapper.release()
+            return false
+        }
+        return OttoMapper.key(event, window.displayWidth, window.displayHeight) { injectAsync(it, window.displayId) }
+    }
+
     private var recordedWindow: V2Window? = null
 
     override fun recordingFullScreen(on: Boolean) {
@@ -4595,6 +4652,7 @@ internal abstract class CompositedWindowShell(
     override fun handleKey(event: KeyEvent): Boolean {
         if (!running) return false
         if (injectedKeys.remove(keySignature(event))) return false
+        if (ottoMapperKey(event)) return true
         if (PlasmaVolumeKeys.handle(service, event)) {
             if (event.action == KeyEvent.ACTION_DOWN) onVolumeChanged()
             return true
@@ -4650,6 +4708,10 @@ internal abstract class CompositedWindowShell(
             // Every key combination goes to the active window, Linux or Android,
             // exactly as typed. Plasma only reacts to the Meta (Dextop) key.
             val handled = when {
+                ctrl && alt && code == KeyEvent.KEYCODE_M -> {
+                    if (event.repeatCount == 0) mapperToggle()
+                    true
+                }
                 ctrl && alt && code == KeyEvent.KEYCODE_R -> {
                     if (event.repeatCount == 0) OttoRec.toggle(service, this) { bookUi?.minimizeAll() }
                     true

@@ -242,7 +242,7 @@ internal class KickoffView(
     private fun header(): View {
         val row = horizontalLayout(context)
         row.setPadding(dp(6f), 0, dp(4f), dp(6f))
-        val name = android.os.Build.MODEL.ifBlank { "Dextop" }
+        val name = android.os.Build.MODEL.ifBlank { "OttoDex" }
         row.addView(AvatarView(context, palette, name.first().uppercaseChar()), LayoutParams(dp(34f), dp(34f)))
         row.addView(
             plasmaLabel(context, name, palette.text, 14f, bold = true).apply { setPadding(dp(10f), 0, dp(10f), 0) },

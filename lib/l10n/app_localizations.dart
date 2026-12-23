@@ -362,7 +362,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessibilityDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopのサービス設定を開きます'**
+  /// **'OttoDexのサービス設定を開きます'**
   String get accessibilityDescription;
 
   /// No description provided for @appInfo.
@@ -416,7 +416,7 @@ abstract class AppLocalizations {
   /// No description provided for @appInfoEmbeddedBinderPermission.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop権限'**
+  /// **'OttoDex権限'**
   String get appInfoEmbeddedBinderPermission;
 
   /// No description provided for @appInfoEmbeddedBinderNotifications.
@@ -554,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupWelcome.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopへようこそ。'**
+  /// **'OttoDexへようこそ。'**
   String get setupWelcome;
 
   /// No description provided for @setupTagline.
@@ -578,7 +578,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupPhaseDriver.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopを接続'**
+  /// **'OttoDexを接続'**
   String get setupPhaseDriver;
 
   /// No description provided for @setupTutorialTitle.
@@ -662,13 +662,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupSystemDescription.
   ///
   /// In ja, this message translates to:
-  /// **'DextopはShizukuとADBを使用し、仮想ディスプレイ、画面方向、入力、システムUIを制御します。また、AccessibilityService API（ユーザー補助）をデスクトップオーバーレイの表示と操作、ユーザーが行ったタッチ・ポインター・ナビゲーション入力の転送、セッション終了時の端末UI復元に使用します。ユーザー補助のデータを収集、保存、共有することはありません。'**
+  /// **'OttoDexはShizukuとADBを使用し、仮想ディスプレイ、画面方向、入力、システムUIを制御します。また、AccessibilityService API（ユーザー補助）をデスクトップオーバーレイの表示と操作、ユーザーが行ったタッチ・ポインター・ナビゲーション入力の転送、セッション終了時の端末UI復元に使用します。ユーザー補助のデータを収集、保存、共有することはありません。'**
   String get setupSystemDescription;
 
   /// No description provided for @setupTutorialDriverTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopをドライバに接続します'**
+  /// **'OttoDexをドライバに接続します'**
   String get setupTutorialDriverTitle;
 
   /// No description provided for @setupTutorialDriverDescription.
@@ -686,7 +686,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupTutorialAccessibilityDescription.
   ///
   /// In ja, this message translates to:
-  /// **'デスクトップ環境の表示や操作にユーザー補助を利用します。設定画面が開きますので、「インストール済みアプリ」からDextopをオンにしてください。'**
+  /// **'デスクトップ環境の表示や操作にユーザー補助を利用します。設定画面が開きますので、「インストール済みアプリ」からOttoDexをオンにしてください。'**
   String get setupTutorialAccessibilityDescription;
 
   /// No description provided for @setupTutorialAccessibilityButton.
@@ -710,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessibilityDisclosureBody.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopは、デスクトップ画面の表示と操作、入力先の検出、通知から開いたアプリの移動、キーボードとマウスによる操作を提供するために、ユーザー補助サービスを使用します。\n\nこのサービスにより、画面上のアプリとウィンドウ、操作イベント、フォーカス中の入力欄とその入力内容、キーボードとマウスの入力にアクセスする場合があります。これらの情報は、Dextopの機能を端末上で提供するためだけに処理されます。Dextopが収集、保存、外部送信、第三者への共有を行うことはありません。'**
+  /// **'OttoDexは、デスクトップ画面の表示と操作、入力先の検出、通知から開いたアプリの移動、キーボードとマウスによる操作を提供するために、ユーザー補助サービスを使用します。\n\nこのサービスにより、画面上のアプリとウィンドウ、操作イベント、フォーカス中の入力欄とその入力内容、キーボードとマウスの入力にアクセスする場合があります。これらの情報は、OttoDexの機能を端末上で提供するためだけに処理されます。OttoDexが収集、保存、外部送信、第三者への共有を行うことはありません。'**
   String get accessibilityDisclosureBody;
 
   /// No description provided for @accessibilityDisclosureAgree.
@@ -752,7 +752,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupShizukuDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopがシステム機能へ安全にアクセスするためにShizukuを使用します。'**
+  /// **'OttoDexがシステム機能へ安全にアクセスするためにShizukuを使用します。'**
   String get setupShizukuDescription;
 
   /// No description provided for @setupInstallShizuku.
@@ -788,7 +788,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupDextopPermission.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopへの権限'**
+  /// **'OttoDexへの権限'**
   String get setupDextopPermission;
 
   /// No description provided for @setupInstallPlay.
@@ -812,7 +812,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupProviderChoiceDescription.
   ///
   /// In ja, this message translates to:
-  /// **'複数のShizuku互換サービスがインストールされています。Dextopで使用するサービスを選択してください。'**
+  /// **'複数のShizuku互換サービスがインストールされています。OttoDexで使用するサービスを選択してください。'**
   String get setupProviderChoiceDescription;
 
   /// No description provided for @setupUseStellar.
@@ -836,7 +836,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupRootVerified.
   ///
   /// In ja, this message translates to:
-  /// **'Shizukuがrootで実行中であることを確認しました。Dextopへの権限を付与してください。'**
+  /// **'Shizukuがrootで実行中であることを確認しました。OttoDexへの権限を付与してください。'**
   String get setupRootVerified;
 
   /// No description provided for @setupRootNotRunning.
@@ -1022,55 +1022,55 @@ abstract class AppLocalizations {
   /// No description provided for @uiDextopIsReady.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopの準備ができました'**
+  /// **'OttoDexの準備ができました'**
   String get uiDextopIsReady;
 
   /// No description provided for @uiDextopStopping.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopの終了処理中'**
+  /// **'OttoDexの終了処理中'**
   String get uiDextopStopping;
 
   /// No description provided for @uiStopDextop.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopを停止'**
+  /// **'OttoDexを停止'**
   String get uiStopDextop;
 
   /// No description provided for @uiDextopCanBeRestarted.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopを再開できます'**
+  /// **'OttoDexを再開できます'**
   String get uiDextopCanBeRestarted;
 
   /// No description provided for @uiOpenDextop.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopを開く'**
+  /// **'OttoDexを開く'**
   String get uiOpenDextop;
 
   /// No description provided for @uiCreateADextopSession.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopセッション作成'**
+  /// **'OttoDexセッション作成'**
   String get uiCreateADextopSession;
 
   /// No description provided for @uiDextopWorkspaceJson.
   ///
   /// In ja, this message translates to:
-  /// **'DextopワークスペースJSON'**
+  /// **'OttoDexワークスペースJSON'**
   String get uiDextopWorkspaceJson;
 
   /// No description provided for @uiPerformanceDisplayOnDextop.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop上にパフォーマンス表示'**
+  /// **'OttoDex上にパフォーマンス表示'**
   String get uiPerformanceDisplayOnDextop;
 
   /// No description provided for @uiDoNotSleepWhileRunningDextop.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop実行中はスリープしない'**
+  /// **'OttoDex実行中はスリープしない'**
   String get uiDoNotSleepWhileRunningDextop;
 
   /// No description provided for @uiRealTimeDisplayOfFpsMemoryPower.
@@ -1394,7 +1394,7 @@ abstract class AppLocalizations {
   /// No description provided for @virtualPointerSoftwareDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop内の従来のカーソルを使用します'**
+  /// **'OttoDex内の従来のカーソルを使用します'**
   String get virtualPointerSoftwareDescription;
 
   /// No description provided for @virtualMouseScrollDirection.
@@ -1496,7 +1496,7 @@ abstract class AppLocalizations {
   /// No description provided for @displayDextopResolutionTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopセッションの解像度'**
+  /// **'OttoDexセッションの解像度'**
   String get displayDextopResolutionTitle;
 
   /// No description provided for @displayDextopResolutionSummary.
@@ -2090,7 +2090,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiStartPhoneDextop.
   ///
   /// In ja, this message translates to:
-  /// **'この端末でDextopを開始'**
+  /// **'この端末でOttoDexを開始'**
   String get uiStartPhoneDextop;
 
   /// No description provided for @uiStopAndroidAuto.
@@ -2150,7 +2150,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop'**
+  /// **'OttoDex'**
   String get appName;
 
   /// No description provided for @uiAndroid.
@@ -2276,7 +2276,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportTemplateTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop端末動作報告'**
+  /// **'OttoDex端末動作報告'**
   String get reportTemplateTitle;
 
   /// No description provided for @reportNoNotes.
@@ -2288,7 +2288,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportNoSessionLog.
   ///
   /// In ja, this message translates to:
-  /// **'完了したDextopセッションのログはまだありません。'**
+  /// **'完了したOttoDexセッションのログはまだありません。'**
   String get reportNoSessionLog;
 
   /// No description provided for @reportFeatureStartup.
@@ -2300,7 +2300,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportFeatureSession.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopセッションの起動'**
+  /// **'OttoDexセッションの起動'**
   String get reportFeatureSession;
 
   /// No description provided for @reportFeatureVirtualDisplay.
@@ -2426,7 +2426,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungExperimentalDescription.
   ///
   /// In ja, this message translates to:
-  /// **'純正DeX設定で非表示になる項目をDextopから変更します'**
+  /// **'純正DeX設定で非表示になる項目をOttoDexから変更します'**
   String get samsungExperimentalDescription;
 
   /// No description provided for @samsungSettingsTitle.
@@ -2456,7 +2456,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungPermanentWarning.
   ///
   /// In ja, this message translates to:
-  /// **'この項目はDextopの体験と通常使用時のデスクトップ環境に恒久的（初期化されるまで）な影響を及ぼす可能性があります。'**
+  /// **'この項目はOttoDexの体験と通常使用時のデスクトップ環境に恒久的（初期化されるまで）な影響を及ぼす可能性があります。'**
   String get samsungPermanentWarning;
 
   /// No description provided for @samsungAcceptEnable.
@@ -2480,7 +2480,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungSettingsIntro.
   ///
   /// In ja, this message translates to:
-  /// **'Samsung純正設定が外部ディスプレイ未接続として隠すDeX設定値を直接変更します。変更はSamsung DeXと対応するDextop機能に反映されます。'**
+  /// **'Samsung純正設定が外部ディスプレイ未接続として隠すDeX設定値を直接変更します。変更はSamsung DeXと対応するOttoDex機能に反映されます。'**
   String get samsungSettingsIntro;
 
   /// No description provided for @samsungResolution.
@@ -2540,7 +2540,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungInputLockedWhileRunning.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop使用中は、競合するSamsung入力設定を変更できません。'**
+  /// **'OttoDex使用中は、競合するSamsung入力設定を変更できません。'**
   String get samsungInputLockedWhileRunning;
 
   /// No description provided for @samsungAutorunTouchpad.
@@ -2600,7 +2600,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungIncludePhoneDisplay.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopをディスプレイトポロジーに含める'**
+  /// **'OttoDexをディスプレイトポロジーに含める'**
   String get samsungIncludePhoneDisplay;
 
   /// No description provided for @samsungMirrorPhoneDisplay.
@@ -2720,7 +2720,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungHelp_resolution.
   ///
   /// In ja, this message translates to:
-  /// **'Samsungデスクトップがアプリやウィンドウを描画する作業領域を決めます。高い解像度ほど一度に多くの情報を表示できますが、文字やボタンは小さくなり、描画負荷も増えます。低い解像度は見やすさと動作の軽さを優先できます。Dextop本体の解像度とは別に保存されます。'**
+  /// **'Samsungデスクトップがアプリやウィンドウを描画する作業領域を決めます。高い解像度ほど一度に多くの情報を表示できますが、文字やボタンは小さくなり、描画負荷も増えます。低い解像度は見やすさと動作の軽さを優先できます。OttoDex本体の解像度とは別に保存されます。'**
   String get samsungHelp_resolution;
 
   /// No description provided for @samsungHelp_screenZoom.
@@ -2762,7 +2762,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungHelp_autorunTouchpad.
   ///
   /// In ja, this message translates to:
-  /// **'有効にするとデスクトップ接続時に端末画面へSamsungのタッチパッドが自動表示され、端末をノートPCのタッチパッドのように使えます。Dextop独自のタッチ入力と二重に反応するため、Dextop実行中は非表示にしています。'**
+  /// **'有効にするとデスクトップ接続時に端末画面へSamsungのタッチパッドが自動表示され、端末をノートPCのタッチパッドのように使えます。OttoDex独自のタッチ入力と二重に反応するため、OttoDex実行中は非表示にしています。'**
   String get samsungHelp_autorunTouchpad;
 
   /// No description provided for @samsungHelp_touchpadScrollDirection.
@@ -2774,13 +2774,13 @@ abstract class AppLocalizations {
   /// No description provided for @samsungHelp_touchKeyboard.
   ///
   /// In ja, this message translates to:
-  /// **'有効にするとデスクトップ接続時でも文字入力欄を選んだ際に画面キーボードを表示できます。物理キーボードがない環境では便利ですが、Dextopのキーボード表示制御と重複するため、Dextop実行中は非表示にしています。'**
+  /// **'有効にするとデスクトップ接続時でも文字入力欄を選んだ際に画面キーボードを表示できます。物理キーボードがない環境では便利ですが、OttoDexのキーボード表示制御と重複するため、OttoDex実行中は非表示にしています。'**
   String get samsungHelp_touchKeyboard;
 
   /// No description provided for @samsungHelp_keyboardDex.
   ///
   /// In ja, this message translates to:
-  /// **'有効にすると物理キーボードを接続していても画面キーボードを表示できます。絵文字・手書き・音声入力を併用したい場合に便利ですが、作業領域が狭くなりDextopのIME制御とも競合するため、Dextop実行中は非表示にしています。'**
+  /// **'有効にすると物理キーボードを接続していても画面キーボードを表示できます。絵文字・手書き・音声入力を併用したい場合に便利ですが、作業領域が狭くなりOttoDexのIME制御とも競合するため、OttoDex実行中は非表示にしています。'**
   String get samsungHelp_keyboardDex;
 
   /// No description provided for @samsungHelp_spenInputMode.
@@ -2792,13 +2792,13 @@ abstract class AppLocalizations {
   /// No description provided for @samsungHelp_threeFingerGesture.
   ///
   /// In ja, this message translates to:
-  /// **'Samsungデスクトップで3本指操作を行ったときに、アプリ一覧・ホーム・履歴・戻るなど指定した操作を実行します。Dextopも3本指を操作メニューに使用するため、同時に有効だと誤動作しやすく、Dextop実行中は非表示にしています。'**
+  /// **'Samsungデスクトップで3本指操作を行ったときに、アプリ一覧・ホーム・履歴・戻るなど指定した操作を実行します。OttoDexも3本指を操作メニューに使用するため、同時に有効だと誤動作しやすく、OttoDex実行中は非表示にしています。'**
   String get samsungHelp_threeFingerGesture;
 
   /// No description provided for @samsungHelp_fourFingerGesture.
   ///
   /// In ja, this message translates to:
-  /// **'Samsungデスクトップで4本指操作を行ったときに、選択したシステム操作を実行します。対応タッチパッドでは素早く画面を切り替えられますが、Dextopのマルチタッチ判定と競合するため、Dextop実行中は非表示にしています。'**
+  /// **'Samsungデスクトップで4本指操作を行ったときに、選択したシステム操作を実行します。対応タッチパッドでは素早く画面を切り替えられますが、OttoDexのマルチタッチ判定と競合するため、OttoDex実行中は非表示にしています。'**
   String get samsungHelp_fourFingerGesture;
 
   /// No description provided for @samsungHelp_autoHideTaskbar.
@@ -2810,7 +2810,7 @@ abstract class AppLocalizations {
   /// No description provided for @samsungHelp_dexCommandArrow.
   ///
   /// In ja, this message translates to:
-  /// **'有効にするとSamsungデスクトップの操作コマンドを呼び出す矢印を表示します。Samsung側の補助操作へ素早くアクセスできますが、Dextopのオーバーレイや画面端操作と重なる場合があります。'**
+  /// **'有効にするとSamsungデスクトップの操作コマンドを呼び出す矢印を表示します。Samsung側の補助操作へ素早くアクセスできますが、OttoDexのオーバーレイや画面端操作と重なる場合があります。'**
   String get samsungHelp_dexCommandArrow;
 
   /// No description provided for @samsungHelp_includePhoneDisplay.
@@ -2954,7 +2954,7 @@ abstract class AppLocalizations {
   /// No description provided for @keyboardThemesStartFirst.
   ///
   /// In ja, this message translates to:
-  /// **'実際のキーボードデモを表示するには、先にDextopを開始してください。'**
+  /// **'実際のキーボードデモを表示するには、先にOttoDexを開始してください。'**
   String get keyboardThemesStartFirst;
 
   /// No description provided for @keyboardThemesAdd.
@@ -3092,7 +3092,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoMatchPhoneOrientationDescription.
   ///
   /// In ja, this message translates to:
-  /// **'スマホ側DextopをAutoへ表示するとき、車載画面の縦横比に合わせて向きを変更します。'**
+  /// **'スマホ側OttoDexをAutoへ表示するとき、車載画面の縦横比に合わせて向きを変更します。'**
   String get autoMatchPhoneOrientationDescription;
 
   /// No description provided for @autoExperimentalFeatures.
@@ -3122,13 +3122,13 @@ abstract class AppLocalizations {
   /// No description provided for @setupEmbeddedTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopアクセスを設定'**
+  /// **'OttoDexアクセスを設定'**
   String get setupEmbeddedTitle;
 
   /// No description provided for @setupEmbeddedDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopの内蔵アクセスサービスを接続します。\n\n1. 通知を許可します。\n2. ワイヤレスデバッグを開いて有効にします。\n3. 「ペア設定コードによるデバイスのペア設定」をタップします。\n4. 通知の入力欄にAndroidが表示した6桁のコードを入力します。'**
+  /// **'OttoDexの内蔵アクセスサービスを接続します。\n\n1. 通知を許可します。\n2. ワイヤレスデバッグを開いて有効にします。\n3. 「ペア設定コードによるデバイスのペア設定」をタップします。\n4. 通知の入力欄にAndroidが表示した6桁のコードを入力します。'**
   String get setupEmbeddedDescription;
 
   /// No description provided for @setupEmbeddedSetupDescription.
@@ -3182,19 +3182,19 @@ abstract class AppLocalizations {
   /// No description provided for @setupEmbeddedPairAndStart.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopアクセスを設定'**
+  /// **'OttoDexアクセスを設定'**
   String get setupEmbeddedPairAndStart;
 
   /// No description provided for @setupEmbeddedIncluded.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopアクセスサービス内蔵'**
+  /// **'OttoDexアクセスサービス内蔵'**
   String get setupEmbeddedIncluded;
 
   /// No description provided for @setupEmbeddedConnectedDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopのアクセス権限を使用できます。'**
+  /// **'OttoDexのアクセス権限を使用できます。'**
   String get setupEmbeddedConnectedDescription;
 
   /// No description provided for @setupEmbeddedConfigure.
@@ -3212,7 +3212,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupEmbeddedStartFailed.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopアクセスサービスを開始できませんでした'**
+  /// **'OttoDexアクセスサービスを開始できませんでした'**
   String get setupEmbeddedStartFailed;
 
   /// No description provided for @setupEmbeddedNotificationPermission.
@@ -3290,7 +3290,7 @@ abstract class AppLocalizations {
   /// No description provided for @experimentalCoverDisplayDescription.
   ///
   /// In ja, this message translates to:
-  /// **'折りたたみ端末のカバー画面で通常のAndroidまたは独立したDextopセッションを使用します'**
+  /// **'折りたたみ端末のカバー画面で通常のAndroidまたは独立したOttoDexセッションを使用します'**
   String get experimentalCoverDisplayDescription;
 
   /// No description provided for @experimentalCoverDisplayUnavailable.
@@ -3332,7 +3332,7 @@ abstract class AppLocalizations {
   /// No description provided for @blackBerryAutoStartDescription.
   ///
   /// In ja, this message translates to:
-  /// **'縦持ちでDextopセッションを開始した時にBlackBerryキーボードを自動で表示します'**
+  /// **'縦持ちでOttoDexセッションを開始した時にBlackBerryキーボードを自動で表示します'**
   String get blackBerryAutoStartDescription;
 
   /// No description provided for @keyboardHaptics.
@@ -3386,19 +3386,19 @@ abstract class AppLocalizations {
   /// No description provided for @nativeCoverDisplayDescription.
   ///
   /// In ja, this message translates to:
-  /// **'カバー画面で通常のAndroidを開くか、独立したDextopセッションを作成します'**
+  /// **'カバー画面で通常のAndroidを開くか、独立したOttoDexセッションを作成します'**
   String get nativeCoverDisplayDescription;
 
   /// No description provided for @nativeCoverAndroidDescription.
   ///
   /// In ja, this message translates to:
-  /// **'カバー画面を通常のAndroidとして使用します。メイン側のDextopセッションは継続します。'**
+  /// **'カバー画面を通常のAndroidとして使用します。メイン側のOttoDexセッションは継続します。'**
   String get nativeCoverAndroidDescription;
 
   /// No description provided for @nativeCoverDextopDescription.
   ///
   /// In ja, this message translates to:
-  /// **'カバー画面にメイン側とは独立したDextopセッションを作成します。'**
+  /// **'カバー画面にメイン側とは独立したOttoDexセッションを作成します。'**
   String get nativeCoverDextopDescription;
 
   /// No description provided for @nativeOpenCoverAndroid.
@@ -3416,7 +3416,7 @@ abstract class AppLocalizations {
   /// No description provided for @nativeStartCoverDextop.
   ///
   /// In ja, this message translates to:
-  /// **'カバー側にDextopセッションを作成'**
+  /// **'カバー側にOttoDexセッションを作成'**
   String get nativeStartCoverDextop;
 
   /// No description provided for @nativeStopCoverDextop.
@@ -3548,19 +3548,19 @@ abstract class AppLocalizations {
   /// No description provided for @nativePhysicalMouseDemo.
   ///
   /// In ja, this message translates to:
-  /// **'物理マウスの入力先をAndroidとDextopの間で切り替えます。対応端末で外部ディスプレイ接続中に表示されます'**
+  /// **'物理マウスの入力先をAndroidとOttoDexの間で切り替えます。対応端末で外部ディスプレイ接続中に表示されます'**
   String get nativePhysicalMouseDemo;
 
   /// No description provided for @nativePhysicalKeyboardDemo.
   ///
   /// In ja, this message translates to:
-  /// **'物理キーボードの入力先をAndroidとDextopの間で切り替えます。対応端末で外部ディスプレイ接続中に表示されます'**
+  /// **'物理キーボードの入力先をAndroidとOttoDexの間で切り替えます。対応端末で外部ディスプレイ接続中に表示されます'**
   String get nativePhysicalKeyboardDemo;
 
   /// No description provided for @nativeTheThreeFingerGestureIsAnEssential.
   ///
   /// In ja, this message translates to:
-  /// **'3本指ジェスチャーはDextop使用中に必須の操作方法です。\\n各ボタンをタップすると、ここに機能の説明が表示されます'**
+  /// **'3本指ジェスチャーはOttoDex使用中に必須の操作方法です。\\n各ボタンをタップすると、ここに機能の説明が表示されます'**
   String get nativeTheThreeFingerGestureIsAnEssential;
 
   /// No description provided for @nativeAsusZenuiRogUiDesktop.
@@ -3584,37 +3584,37 @@ abstract class AppLocalizations {
   /// No description provided for @nativeAdjustTheVolumeOfPlaybackOnDextop.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopで再生する音量を調整します'**
+  /// **'OttoDexで再生する音量を調整します'**
   String get nativeAdjustTheVolumeOfPlaybackOnDextop;
 
   /// No description provided for @nativeSwitchBetweenPortraitAndLandscapeOrientationOf.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopの縦向きと横向きを切り替えます'**
+  /// **'OttoDexの縦向きと横向きを切り替えます'**
   String get nativeSwitchBetweenPortraitAndLandscapeOrientationOf;
 
   /// No description provided for @nativeSwitchDextopResolutionAndDpi.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopの解像度とDPIを切り替えます'**
+  /// **'OttoDexの解像度とDPIを切り替えます'**
   String get nativeSwitchDextopResolutionAndDpi;
 
   /// No description provided for @nativePauseDextopAndReturnYourAndroidTo.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopを一時停止し、Androidを通常操作できる状態へ戻します'**
+  /// **'OttoDexを一時停止し、Androidを通常操作できる状態へ戻します'**
   String get nativePauseDextopAndReturnYourAndroidTo;
 
   /// No description provided for @nativeTerminateYourDextopSession.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopセッションを終了します'**
+  /// **'OttoDexセッションを終了します'**
   String get nativeTerminateYourDextopSession;
 
   /// No description provided for @nativeAdjustTheBrightnessOfTheDesktopDisplay.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop表示の明るさを調整します'**
+  /// **'OttoDex表示の明るさを調整します'**
   String get nativeAdjustTheBrightnessOfTheDesktopDisplay;
 
   /// No description provided for @nativeHonorMagicosDesktop.
@@ -3998,7 +3998,7 @@ abstract class AppLocalizations {
   /// No description provided for @nativeOpenDextopWithYourSavedAppPlacement.
   ///
   /// In ja, this message translates to:
-  /// **'保存されたアプリ配置でDextopを開きます'**
+  /// **'保存されたアプリ配置でOttoDexを開きます'**
   String get nativeOpenDextopWithYourSavedAppPlacement;
 
   /// No description provided for @nativeSaveAndApply.
@@ -4010,7 +4010,7 @@ abstract class AppLocalizations {
   /// No description provided for @nativeFailedToSaveUnableToRetrieveRunning.
   ///
   /// In ja, this message translates to:
-  /// **'保存できませんでした：Dextop上で起動中のアプリを取得できません。'**
+  /// **'保存できませんでした：OttoDex上で起動中のアプリを取得できません。'**
   String get nativeFailedToSaveUnableToRetrieveRunning;
 
   /// No description provided for @nativeFailedToSaveFailedToWriteTo.
@@ -4034,7 +4034,7 @@ abstract class AppLocalizations {
   /// No description provided for @nativePleaseStartDextopFirst.
   ///
   /// In ja, this message translates to:
-  /// **'先にDextopを開始してください'**
+  /// **'先にOttoDexを開始してください'**
   String get nativePleaseStartDextopFirst;
 
   /// No description provided for @nativeReconnect.
@@ -4142,7 +4142,7 @@ abstract class AppLocalizations {
   /// No description provided for @nativeSendsTheTouchedPositionDirectlyToDextop.
   ///
   /// In ja, this message translates to:
-  /// **'触れた位置をDextopへ直接タップとして送ります'**
+  /// **'触れた位置をOttoDexへ直接タップとして送ります'**
   String get nativeSendsTheTouchedPositionDirectlyToDextop;
 
   /// No description provided for @nativeAddAndApply.
@@ -4214,19 +4214,19 @@ abstract class AppLocalizations {
   /// No description provided for @appUpdatedMessage.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopが最新バージョンになりました。'**
+  /// **'OttoDexが最新バージョンになりました。'**
   String get appUpdatedMessage;
 
   /// No description provided for @androidSwipeImeLabel.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop なぞり入力'**
+  /// **'OttoDex なぞり入力'**
   String get androidSwipeImeLabel;
 
   /// No description provided for @androidAccessibilityServiceDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopの仮想ディスプレイ、入力、操作パネルを制御します'**
+  /// **'OttoDexの仮想ディスプレイ、入力、操作パネルを制御します'**
   String get androidAccessibilityServiceDescription;
 
   /// No description provided for @androidEmbeddedPairingChannel.
@@ -4238,7 +4238,7 @@ abstract class AppLocalizations {
   /// No description provided for @androidEmbeddedPairingTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopをペア設定'**
+  /// **'OttoDexをペア設定'**
   String get androidEmbeddedPairingTitle;
 
   /// No description provided for @androidEmbeddedPairingNotificationText.
@@ -4268,13 +4268,13 @@ abstract class AppLocalizations {
   /// No description provided for @androidEmbeddedPairingSuccessMessage.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop アクセスに接続しました。Dextop に戻ってください。'**
+  /// **'OttoDex アクセスに接続しました。OttoDex に戻ってください。'**
   String get androidEmbeddedPairingSuccessMessage;
 
   /// No description provided for @androidEmbeddedPairingFailed.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopを接続できませんでした'**
+  /// **'OttoDexを接続できませんでした'**
   String get androidEmbeddedPairingFailed;
 
   /// No description provided for @androidEmbeddedPairingInvalidCode.
@@ -4334,25 +4334,25 @@ abstract class AppLocalizations {
   /// No description provided for @windowManagerPlasma.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop Plasma（独自WM）'**
+  /// **'OttoDex Plasma（独自WM）'**
   String get windowManagerPlasma;
 
   /// No description provided for @windowManagerPlasmaDescription.
   ///
   /// In ja, this message translates to:
-  /// **'DextopがKDE Plasma 6風のデスクトップ、パネル、ウィンドウ装飾、タイル配置、仮想デスクトップを描画します'**
+  /// **'OttoDexがKDE Plasma 6風のデスクトップ、パネル、ウィンドウ装飾、タイル配置、仮想デスクトップを描画します'**
   String get windowManagerPlasmaDescription;
 
   /// No description provided for @windowManagerPlasmaV2.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop Plasma v2（合成型WM）'**
+  /// **'OttoDex Plasma v2（合成型WM）'**
   String get windowManagerPlasmaV2;
 
   /// No description provided for @windowManagerPlasmaV2Description.
   ///
   /// In ja, this message translates to:
-  /// **'アプリごとに専用の仮想ディスプレイを作り、その画面をDextopが描くBreezeウィンドウの中に表示します。ドラッグ・リサイズ・アニメーション・仮想デスクトップがDextop内で完結し、パネルからネットワーク・音量・電源を操作できます。'**
+  /// **'アプリごとに専用の仮想ディスプレイを作り、その画面をOttoDexが描くBreezeウィンドウの中に表示します。ドラッグ・リサイズ・アニメーション・仮想デスクトップがOttoDex内で完結し、パネルからネットワーク・音量・電源を操作できます。'**
   String get windowManagerPlasmaV2Description;
 
   /// No description provided for @windowManagerAppliedLive.
@@ -4364,7 +4364,7 @@ abstract class AppLocalizations {
   /// No description provided for @plasmaSettingsTitle.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop Plasmaの設定'**
+  /// **'OttoDex Plasmaの設定'**
   String get plasmaSettingsTitle;
 
   /// No description provided for @plasmaSettingsSummary.
@@ -4598,7 +4598,7 @@ abstract class AppLocalizations {
   /// No description provided for @nativePlasmaDextopSettings.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopの設定'**
+  /// **'OttoDexの設定'**
   String get nativePlasmaDextopSettings;
 
   /// No description provided for @nativePlasmaDischarging.
@@ -4832,7 +4832,7 @@ abstract class AppLocalizations {
   /// No description provided for @nativePlasmaShuttingDownIn.
   ///
   /// In ja, this message translates to:
-  /// **'%1\$d 秒後にDextopを終了します'**
+  /// **'%1\$d 秒後にOttoDexを終了します'**
   String get nativePlasmaShuttingDownIn;
 
   /// No description provided for @nativePlasmaSleep.
@@ -5162,7 +5162,7 @@ abstract class AppLocalizations {
   /// No description provided for @linuxRequiresPlasma.
   ///
   /// In ja, this message translates to:
-  /// **'Linux は Dextop Plasma v2 を使っているときだけ使えます。'**
+  /// **'Linux は OttoDex Plasma v2 を使っているときだけ使えます。'**
   String get linuxRequiresPlasma;
 
   /// No description provided for @linuxSwitchToPlasma.
@@ -5216,7 +5216,7 @@ abstract class AppLocalizations {
   /// No description provided for @linuxStorageNote.
   ///
   /// In ja, this message translates to:
-  /// **'コンテナは /data/local/tmp/dextop/linux に保存され、Dextop をアンインストールしても残ります。不要になったらここで削除してください。'**
+  /// **'コンテナは /data/local/tmp/dextop/linux に保存され、OttoDex をアンインストールしても残ります。不要になったらここで削除してください。'**
   String get linuxStorageNote;
 
   /// No description provided for @linuxInstall.
@@ -5324,7 +5324,7 @@ abstract class AppLocalizations {
   /// No description provided for @linuxStartPlasmaFirst.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop を Plasma v2 で起動してから開いてください。'**
+  /// **'OttoDex を Plasma v2 で起動してから開いてください。'**
   String get linuxStartPlasmaFirst;
 
   /// No description provided for @nativePlasmaShowKeyboard.
@@ -5906,13 +5906,13 @@ abstract class AppLocalizations {
   /// No description provided for @linuxWmDefaultDescription.
   ///
   /// In ja, this message translates to:
-  /// **'コンテナの種類に合わせます（DroidDeck ランタイムは DroidDeck、ほかは Dextop）'**
+  /// **'コンテナの種類に合わせます（DroidDeck ランタイムは DroidDeck、ほかは OttoDex）'**
   String get linuxWmDefaultDescription;
 
   /// No description provided for @linuxWmDextopDescription.
   ///
   /// In ja, this message translates to:
-  /// **'Xvfb と Dextop のウィンドウ管理。アプリごとのウィンドウと、IceWM のデスクトップ'**
+  /// **'Xvfb と OttoDex のウィンドウ管理。アプリごとのウィンドウと、IceWM のデスクトップ'**
   String get linuxWmDextopDescription;
 
   /// No description provided for @linuxWmDroidDeckDescription.
@@ -6098,7 +6098,7 @@ abstract class AppLocalizations {
   /// No description provided for @uiShortcutUnsupported.
   ///
   /// In ja, this message translates to:
-  /// **'このホームアプリはショートカットの固定に対応していません。Dextop のアイコンを長押しして「Dextop を起動」を選んでください。'**
+  /// **'このホームアプリはショートカットの固定に対応していません。OttoDex のアイコンを長押しして「OttoDex を起動」を選んでください。'**
   String get uiShortcutUnsupported;
 
   /// No description provided for @uiShortcutFailed.
@@ -6116,25 +6116,25 @@ abstract class AppLocalizations {
   /// No description provided for @uiShortcutAdded.
   ///
   /// In ja, this message translates to:
-  /// **'ホーム画面に追加しました。タップすると Dextop の仮想ディスプレイを起動または停止します。'**
+  /// **'ホーム画面に追加しました。タップすると OttoDex の仮想ディスプレイを起動または停止します。'**
   String get uiShortcutAdded;
 
   /// No description provided for @nativeShortcutStartDisplayLong.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop の仮想ディスプレイを起動または停止します'**
+  /// **'OttoDex の仮想ディスプレイを起動または停止します'**
   String get nativeShortcutStartDisplayLong;
 
   /// No description provided for @nativeShortcutStartDisplay.
   ///
   /// In ja, this message translates to:
-  /// **'Dextop を起動'**
+  /// **'OttoDex を起動'**
   String get nativeShortcutStartDisplay;
 
   /// No description provided for @androidDisplayTileLabel.
   ///
   /// In ja, this message translates to:
-  /// **'Dextopディスプレイ'**
+  /// **'OttoDexディスプレイ'**
   String get androidDisplayTileLabel;
 
   /// No description provided for @nativeVirtualPointerStoppedReconnecting.

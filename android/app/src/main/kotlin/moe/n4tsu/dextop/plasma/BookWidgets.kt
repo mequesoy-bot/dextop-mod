@@ -47,6 +47,10 @@ internal interface BookHost {
     fun shell(command: String): String?
     /** Puts the active app in full screen while it alone is recorded, and back afterwards. */
     fun recordingFullScreen(on: Boolean)
+    /** Package of the app the key mapper would act on, if a window holds one. */
+    fun mapperTarget(): String?
+    fun mapperEdit()
+    fun mapperToggle()
     fun background(work: () -> Unit)
     fun openBookSettings(page: String? = null)
     fun openWidgetGallery()

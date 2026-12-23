@@ -1,4 +1,4 @@
-/// Compares Dextop release versions such as `2.1.0`, `v2.1.0-beta.2` or `2.1.0+42`.
+/// Compares OttoDex release versions such as `2.1.0`, `v2.1.0-beta.2` or `2.1.0+42`.
 ///
 /// Follows semantic versioning precedence: the numeric core decides first; a
 /// release is newer than any of its pre-releases (`2.1.0` > `2.1.0-beta.3`);
