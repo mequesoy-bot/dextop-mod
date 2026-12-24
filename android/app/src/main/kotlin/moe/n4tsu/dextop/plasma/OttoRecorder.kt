@@ -80,7 +80,7 @@ internal object OttoRec {
                         Intent(context, OttoRecordActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         android.app.ActivityOptions.makeBasic().setLaunchDisplayId(Display.DEFAULT_DISPLAY).toBundle(),
                     )
-                }.onFailure { finished(context, "No se pudo abrir el permiso de grabación") }
+                }.onFailure { finished(context, "The recording permission could not be opened") }
             }
         }
     }
@@ -117,28 +117,28 @@ internal object OttoRec {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val heights = listOf(720, 1080, 1440, 0)
-            choices("Resolución", heights.map { (if (it == 0) "Nativa" else "${it}p") to (it == height) }) {
+            choices("Resolution", heights.map { (if (it == 0) "Native" else "${it}p") to (it == height) }) {
                 height = heights[it]; prefs.edit().putInt("ottodex_rec_height", height).apply()
             }
             val rates = listOf(30, 60, 90, 120)
-            choices("FPS (máximo)", rates.map { "$it" to (it == fps) }) {
+            choices("FPS (maximum)", rates.map { "$it" to (it == fps) }) {
                 fps = rates[it]; prefs.edit().putInt("ottodex_rec_fps", fps).apply()
             }
             val bitrates = listOf(8, 20, 40, 80)
             choices("Bitrate (Mbps)", bitrates.map { "$it" to (it == mbps) }) {
                 mbps = bitrates[it]; prefs.edit().putInt("ottodex_rec_mbps", mbps).apply()
             }
-            choices("Audio interno", listOf("Sí" to internal, "No" to !internal)) {
+            choices("Internal audio", listOf("Yes" to internal, "No" to !internal)) {
                 internal = it == 0; prefs.edit().putBoolean("ottodex_rec_internal", internal).apply()
             }
-            choices("Micrófono", listOf("Sí" to mic, "No" to !mic)) {
+            choices("Microphone", listOf("Yes" to mic, "No" to !mic)) {
                 mic = it == 0; prefs.edit().putBoolean("ottodex_rec_mic", mic).apply()
             }
-            choices("Qué grabar", listOf("Escritorio completo" to !onlyApp, "Solo la app activa" to onlyApp)) {
+            choices("What to record", listOf("Whole desktop" to !onlyApp, "Active app only" to onlyApp)) {
                 onlyApp = it == 1; prefs.edit().putBoolean("ottodex_rec_app", onlyApp).apply()
             }
-            Button(onClick = { toggle(context, host, beforeStart) }) { Text(if (recording) "Detener" else "Grabar") }
-            Text("Atajo: Ctrl + Alt + R. Los videos quedan en Movies/OttoDex.", color = colors.onSurfaceVariant)
+            Button(onClick = { toggle(context, host, beforeStart) }) { Text(if (recording) "Stop" else "Record") }
+            Text("Shortcut: Ctrl + Alt + R. Videos are saved in Movies/OttoDex.", color = colors.onSurfaceVariant)
         }
     }
 }
@@ -161,7 +161,7 @@ class OttoRecordActivity : Activity() {
         if (resultCode == RESULT_OK && data != null) {
             startForegroundService(Intent(this, OttoRecordService::class.java)
                 .putExtra("code", resultCode).putExtra("data", data))
-        } else OttoRec.finished(this, "Grabación cancelada")
+        } else OttoRec.finished(this, "Recording cancelled")
         finish()
     }
 }
@@ -195,7 +195,7 @@ class OttoRecordService : Service() {
             if (wantsMic && Build.VERSION.SDK_INT >= 30) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
             startForeground(7301, notification(), type)
             val capture = getSystemService(MediaProjectionManager::class.java)
-                .getMediaProjection(intent.getIntExtra("code", 0), data) ?: error("sin permiso")
+                .getMediaProjection(intent.getIntExtra("code", 0), data) ?: error("no permission")
             projection = capture
             capture.registerCallback(object : MediaProjection.Callback() {
                 override fun onStop() { stopSelf() }
@@ -204,7 +204,7 @@ class OttoRecordService : Service() {
             OttoRec.started()
         } catch (failure: Exception) {
             android.util.Log.e("OttoDex", "recording failed", failure)
-            Toast.makeText(this, "No se pudo grabar: ${failure.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Could not record: ${failure.message}", Toast.LENGTH_LONG).show()
             stopSelf()
         }
         return START_NOT_STICKY
@@ -212,11 +212,11 @@ class OttoRecordService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel("ottodex_rec", "Grabación", NotificationManager.IMPORTANCE_LOW))
+            NotificationChannel("ottodex_rec", "Recording", NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(this, 0, Intent(this, OttoRecordService::class.java).setAction("stop"),
             PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, "ottodex_rec").setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle("OttoDex está grabando").setContentText("Toca para detener")
+            .setContentTitle("OttoDex is recording").setContentText("Tap to stop")
             .setContentIntent(stop).setOngoing(true).build()
     }
 
@@ -238,9 +238,9 @@ class OttoRecordService : Service() {
             put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/OttoDex")
             put(MediaStore.Video.Media.IS_PENDING, 1)
         }
-        val target = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: error("sin archivo")
+        val target = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: error("no output file")
         uri = target
-        val descriptor = contentResolver.openFileDescriptor(target, "rw") ?: error("sin archivo")
+        val descriptor = contentResolver.openFileDescriptor(target, "rw") ?: error("no output file")
         file = descriptor
         val output = MediaMuxer(descriptor.fileDescriptor, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         muxer = output
@@ -406,7 +406,7 @@ class OttoRecordService : Service() {
             else contentResolver.delete(it, null, null)
         }
         uri = null
-        OttoRec.finished(this, if (saved) "Video guardado en Movies/OttoDex" else "No se guardó ningún video")
+        OttoRec.finished(this, if (saved) "Video saved in Movies/OttoDex" else "No video was saved")
         super.onDestroy()
     }
 }

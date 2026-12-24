@@ -972,6 +972,7 @@ internal abstract class CompositedWindowShell(
             window.view.titleBar.visibility = View.GONE
         }
         windows += window
+        if (!autoMode) OttoSound.play(service, packageName)
         val params = FrameLayout.LayoutParams(frame.width() + grip * 2, frame.height() + grip * 2)
         windowsLayer.addView(window.view, params)
         window.view.x = (frame.left - grip).toFloat()
@@ -4372,7 +4373,8 @@ internal abstract class CompositedWindowShell(
         }
         view.bind(entry)
         val (w, h) = view.desiredSize()
-        val panelTop = chromeBottom()
+        // Book's taskbar is not Plasma's panel: the preview sits above its icon.
+        val panelTop = if (book) anchor.top.roundToInt() else chromeBottom()
         val params = view.layoutParams as FrameLayout.LayoutParams
         params.width = w
         params.height = h
@@ -4549,6 +4551,29 @@ internal abstract class CompositedWindowShell(
     override fun exitOttoFull() {
         windows.firstOrNull { it.id == activeId && it.ottoFull }?.let(::toggleOttoFull)
     }
+
+    override fun openApps(): List<Pair<String, String>> =
+        windows.filter { it.linuxContainer == null }.map { it.packageName to it.title }.distinctBy { it.first }
+
+    private val audioService by lazy {
+        org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("")
+        host.privilegedService("audio", "android.media.IAudioService")
+    }
+
+    /** Asked with privileged identity, Android tells whose each player is and hands over its control. */
+    override fun applyVolumes(volumes: Map<Int, Float>): Boolean = runCatching {
+        val players = audioService.javaClass.getMethod("getActivePlaybackConfigurations")
+            .invoke(audioService) as List<*>
+        players.filterNotNull().forEach { player ->
+            val uid = player.javaClass.getMethod("getClientUid").invoke(player) as Int
+            val level = volumes[uid] ?: return@forEach
+            // A player that has just ended refuses; the others still get theirs.
+            runCatching {
+                val proxy = player.javaClass.getMethod("getPlayerProxy").invoke(player)!!
+                proxy.javaClass.getMethod("setVolume", Float::class.javaPrimitiveType).invoke(proxy, level)
+            }
+        }
+    }.onFailure { Log.w(TAG, "app volume failed", it) }.isSuccess
 
     private var ottoEditor: OttoEditor? = null
 

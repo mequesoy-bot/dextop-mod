@@ -103,6 +103,9 @@ internal object OttoDex {
         var waiting by remember { mutableStateOf(false) }
         var from by remember { mutableStateOf<Int?>(null) }
         var bar by remember { mutableStateOf(BookStore.flag(context, WINDOWS_BAR, true)) }
+        var previews by remember { mutableStateOf(BookStore.flag(context, "ottodex_preview", true)) }
+        var mixer by remember { mutableStateOf(OttoMixer.enabled(context)) }
+        var sounds by remember { mutableStateOf(BookStore.flag(context, OttoSound.ENABLED, false)) }
         DisposableEffect(Unit) { onDispose { capture = null } }
         fun finish(to: Int) {
             val key = from ?: return
@@ -113,38 +116,61 @@ internal object OttoDex {
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BookGroup(null, listOf({ shape ->
-                BookSwitchItem("Barra estilo Windows", bar, {
+                BookSwitchItem("Windows-style taskbar", bar, {
                     bar = it; BookStore.setFlag(context, WINDOWS_BAR, it); changed()
-                }, shape, summary = "Una sola barra abajo", symbol = "dock_to_bottom")
+                }, shape, summary = "A single bar at the bottom", symbol = "dock_to_bottom")
+            }, { shape ->
+                BookSwitchItem("Window previews", previews, {
+                    previews = it; BookStore.setFlag(context, "ottodex_preview", it)
+                }, shape, summary = "Rest the mouse on a running app", symbol = "dock_to_bottom")
+            }, { shape ->
+                BookSwitchItem("Volume per app", mixer, {
+                    mixer = it; OttoMixer.setEnabled(context, host, it)
+                }, shape, summary = "Mixer in the Tools panel", symbol = "settings")
+            }, { shape ->
+                BookSwitchItem("App sounds", sounds, {
+                    sounds = it; BookStore.setFlag(context, OttoSound.ENABLED, it)
+                }, shape, summary = "Each app opens with its own chime", symbol = "settings")
             }))
-            Text("Pantalla completa: Ctrl + Alt + F. El mismo atajo devuelve las barras.", color = colors.onSurface)
+            if (sounds) host.openApps().forEach { (pkg, label) ->
+                Row {
+                    Text(label, color = colors.onSurface)
+                    TextButton(onClick = { OttoSound.play(context, pkg, preview = true) }) { Text("Play") }
+                    TextButton(onClick = { OttoSound.change(context, pkg) }) { Text("Change sound") }
+                }
+            }
+            Text("Full screen: Ctrl + Alt + F. The same shortcut brings the bars back.", color = colors.onSurface)
             Row {
                 TextButton(onClick = { host.background {
                     val result = OttoBackup.export(context, host)
                     Handler(Looper.getMainLooper()).post { backup = result }
-                } }) { Text("Exportar ajustes") }
+                } }) { Text("Export settings") }
                 TextButton(onClick = { host.background {
                     val result = OttoBackup.import(context, host)
                     Handler(Looper.getMainLooper()).post {
                         backup = result
                         map = remaps(context)
                         bar = BookStore.flag(context, WINDOWS_BAR, true)
+                        previews = BookStore.flag(context, "ottodex_preview", true)
+                        mixer = OttoMixer.enabled(context)
+                        sounds = BookStore.flag(context, OttoSound.ENABLED, false)
+                        OttoMixer.ensure(context, host)
                         changed()
                     }
-                } }) { Text("Importar ajustes") }
+                } }) { Text("Import settings") }
             }
             if (backup.isNotEmpty()) Text(backup, color = colors.primary)
-            Text("Mapear teclas", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+            Text("Remap keys", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
             map.forEach { (key, to) ->
                 Row {
                     Text("${name(key)}  →  ${name(to)}", color = colors.onSurface)
-                    TextButton(onClick = { map = map - key; save(context, map) }) { Text("Quitar") }
+                    TextButton(onClick = { map = map - key; save(context, map) }) { Text("Remove") }
                 }
             }
             when {
-                waiting -> Text("Presiona la tecla física que quieres cambiar…", color = colors.primary)
+                waiting -> Text("Press the physical key you want to change…", color = colors.primary)
                 from != null -> {
-                    Text("¿Qué debe hacer ${name(from!!)}? Elige o presiona otra tecla.", color = colors.primary)
+                    Text("What should ${name(from!!)} do? Pick one or press another key.", color = colors.primary)
                     targets.chunked(3).forEach { line ->
                         Row { line.forEach { code -> TextButton(onClick = { finish(code) }) { Text(name(code)) } } }
                     }
@@ -155,9 +181,9 @@ internal object OttoDex {
                     from = null
                     waiting = true
                     capture = { first -> waiting = false; from = first; capture = { finish(it) } }
-                }) { Text("Añadir tecla") }
-                if (waiting || from != null) TextButton(onClick = { capture = null; waiting = false; from = null }) { Text("Cancelar") }
-                if (map.isNotEmpty()) TextButton(onClick = { map = emptyMap(); save(context, map) }) { Text("Restablecer todo") }
+                }) { Text("Add key") }
+                if (waiting || from != null) TextButton(onClick = { capture = null; waiting = false; from = null }) { Text("Cancel") }
+                if (map.isNotEmpty()) TextButton(onClick = { map = emptyMap(); save(context, map) }) { Text("Reset all") }
             }
         }
     }

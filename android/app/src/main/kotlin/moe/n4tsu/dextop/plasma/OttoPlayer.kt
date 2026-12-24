@@ -64,9 +64,9 @@ internal object OttoPlayer {
             next.setOnVideoSizeChangedListener { _, w, h -> if (w > 0 && h > 0) ratio = w.toFloat() / h }
             next.setOnPreparedListener { ready = true; duration = it.duration; it.start(); playing = true }
             next.setOnCompletionListener { step(1) }
-            next.setOnErrorListener { _, _, _ -> error = "Android no puede reproducir este formato."; playing = false; true }
+            next.setOnErrorListener { _, _, _ -> error = "Android cannot play this format."; playing = false; true }
             next.prepareAsync()
-        }.onFailure { error = "No se pudo abrir el archivo." }
+        }.onFailure { error = "The file could not be opened." }
     }
 
     fun release() {
@@ -125,7 +125,7 @@ internal object OttoPlayer {
                             }
                         }
                     }, Modifier.aspectRatio(ratio))
-                } else Text(file?.name ?: "Abre un video o una canción desde Archivos.", color = Color.White)
+                } else Text(file?.name ?: "Open a video or a song from Files.", color = Color.White)
             }
             if (file != null) Text(file.name, color = colors.onSurface, maxLines = 1)
             if (error.isNotEmpty()) Text(error, color = colors.error)
@@ -136,9 +136,9 @@ internal object OttoPlayer {
                 },
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { step(-1) }) { Text("Anterior") }
-                TextButton(onClick = ::toggle) { Text(if (playing) "Pausa" else "Reproducir") }
-                TextButton(onClick = { step(1) }) { Text("Siguiente") }
+                TextButton(onClick = { step(-1) }) { Text("Previous") }
+                TextButton(onClick = ::toggle) { Text(if (playing) "Pause" else "Play") }
+                TextButton(onClick = { step(1) }) { Text("Next") }
                 Text("${time(position)} / ${time(duration)}", color = colors.onSurfaceVariant)
             }
         }

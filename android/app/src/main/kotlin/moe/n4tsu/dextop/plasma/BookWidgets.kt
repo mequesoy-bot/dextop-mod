@@ -51,6 +51,10 @@ internal interface BookHost {
     fun mapperTarget(): String?
     fun mapperEdit()
     fun mapperToggle()
+    /** Open applications as package and label. */
+    fun openApps(): List<Pair<String, String>>
+    /** Sets the level of every audio player of these user ids; blocks. False when Android refused. */
+    fun applyVolumes(volumes: Map<Int, Float>): Boolean
     fun background(work: () -> Unit)
     fun openBookSettings(page: String? = null)
     fun openWidgetGallery()

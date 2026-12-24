@@ -73,7 +73,7 @@ internal object OttoTerminal {
                 val script = "cd '" + from.replace("'", "'\\''") + "' 2>/dev/null || cd /\n" +
                     command + "\nprintf '\\n__OTTO_PWD__%s' \"\$PWD\""
                 val output = withContext(Dispatchers.IO) { host.shell(script) }
-                if (output == null) lines.add("Sin acceso ADB, o el comando no respondió.")
+                if (output == null) lines.add("No ADB access, or the command did not answer.")
                 else {
                     if (output.contains("__OTTO_PWD__")) directory = output.substringAfterLast("__OTTO_PWD__").trim()
                     val text = output.substringBeforeLast("__OTTO_PWD__").trimEnd()
@@ -95,12 +95,12 @@ internal object OttoTerminal {
             }
             Row {
                 TextButton(onClick = { input = last }) { Text("↑") }
-                TextButton(onClick = { lines.clear() }) { Text("Limpiar") }
-                Text(if (running) "Ejecutando… (máximo 30 s)" else directory, color = colors.onSurfaceVariant,
+                TextButton(onClick = { lines.clear() }) { Text("Clear") }
+                Text(if (running) "Running… (30 s at most)" else directory, color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp))
             }
             TextField(input, { input = it }, Modifier.fillMaxWidth(), singleLine = true,
-                placeholder = { Text("Comando (sin “adb shell”)") },
+                placeholder = { Text("Command (without “adb shell”)") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                 keyboardActions = KeyboardActions(onGo = { run() }))
         }
@@ -175,13 +175,13 @@ internal object OttoTasks {
         val storage = StatFs(Environment.getDataDirectory().path)
         val gb = 1024.0 * 1024.0 * 1024.0
         return "${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}\n" +
-            "CPU: " + (cpu?.let { "%.1f °C".format(it) } ?: "temperatura no disponible") + "\n" +
-            "Batería: ${battery["level"] ?: "?"} % · " +
+            "CPU: " + (cpu?.let { "%.1f °C".format(it) } ?: "temperature unavailable") + "\n" +
+            "Battery: ${battery["level"] ?: "?"} % · " +
             (battery["temperature"]?.toIntOrNull()?.let { "%.1f °C".format(it / 10f) } ?: "? °C") +
             " · ${battery["voltage"] ?: "?"} mV\n" +
-            "RAM: %.1f libres de %.1f GB\n".format(memory.availMem / gb, memory.totalMem / gb) +
-            "Almacenamiento: %.1f libres de %.1f GB\n".format(storage.availableBytes / gb, storage.totalBytes / gb) +
-            "Encendido hace ${SystemClock.elapsedRealtime() / 3_600_000} h"
+            "RAM: %.1f free of %.1f GB\n".format(memory.availMem / gb, memory.totalMem / gb) +
+            "Storage: %.1f free of %.1f GB\n".format(storage.availableBytes / gb, storage.totalBytes / gb) +
+            "Uptime ${SystemClock.elapsedRealtime() / 3_600_000} h"
     }
 
     @Composable
@@ -197,7 +197,7 @@ internal object OttoTasks {
         LaunchedEffect(Unit) {
             while (true) {
                 val result = withContext(Dispatchers.IO) { processes(host) to device(context, host) }
-                if (result.first == null) message = "Sin acceso ADB." else list = result.first!!
+                if (result.first == null) message = "No ADB access." else list = result.first!!
                 info = result.second
                 off = disabled(context)
                 delay(4_000L)
@@ -206,7 +206,7 @@ internal object OttoTasks {
         fun act(command: String) {
             scope.launch {
                 val output = withContext(Dispatchers.IO) { host.shell(command) }
-                message = output?.ifBlank { "Hecho." } ?: "No se pudo."
+                message = output?.ifBlank { "Hecho." } ?: "It did not work."
                 off = disabled(context)
             }
         }
@@ -223,11 +223,11 @@ internal object OttoTasks {
             items(off.entries.toList()) { (pkg, until) ->
                 Row {
                     val minutes = ((until - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
-                    Text("Inhabilitada: $pkg ($minutes min)", color = colors.error, modifier = Modifier.weight(1f))
+                    Text("Disabled: $pkg ($minutes min)", color = colors.error, modifier = Modifier.weight(1f))
                     TextButton(onClick = { scope.launch {
                         withContext(Dispatchers.IO) { enable(context, host, pkg) }
                         off = disabled(context)
-                    } }) { Text("Reactivar") }
+                    } }) { Text("Enable again") }
                 }
             }
             items(sorted, key = { it.pid }) { process ->
@@ -245,16 +245,16 @@ internal object OttoTasks {
                             style = MaterialTheme.typography.bodySmall)
                         Row {
                             if (safeToStop(context, pkg)) {
-                                TextButton(onClick = { act("am force-stop $pkg") }) { Text("Matar") }
+                                TextButton(onClick = { act("am force-stop $pkg") }) { Text("Kill") }
                                 val cold = process.name in frozen
                                 TextButton(onClick = {
                                     if (cold) { frozen.remove(process.name); act("am unfreeze --sticky ${process.name}") }
                                     else { frozen.add(process.name); act("am freeze --sticky ${process.name}") }
-                                }) { Text(if (cold) "Descongelar" else "Congelar") }
-                            } else Text("Protegido (sistema o necesario para el escritorio)", color = colors.onSurfaceVariant)
+                                }) { Text(if (cold) "Unfreeze" else "Freeze") }
+                            } else Text("Protected (system app or needed by the desktop)", color = colors.onSurfaceVariant)
                         }
                         if (safeToStop(context, pkg)) Row {
-                            Text("Inhabilitar:", color = colors.onSurface, modifier = Modifier.padding(top = 12.dp))
+                            Text("Disable:", color = colors.onSurface, modifier = Modifier.padding(top = 12.dp))
                             listOf("15 min" to 15L, "1 h" to 60L, "8 h" to 480L).forEach { (label, minutes) ->
                                 TextButton(onClick = {
                                     // Recorded first, so it is re-enabled even if the reply is lost.
@@ -295,26 +295,26 @@ internal object OttoBackup {
         }
         // Written in pieces: one command argument has a size limit.
         val encoded = Base64.encodeToString(root.toString().toByteArray(), Base64.NO_WRAP)
-        if (host.shell(": > $PATH.b64") == null) return "Sin acceso ADB."
+        if (host.shell(": > $PATH.b64") == null) return "No ADB access."
         encoded.chunked(40_000).forEach { piece ->
-            if (host.shell("printf %s '$piece' >> $PATH.b64") == null) return "No se pudo guardar."
+            if (host.shell("printf %s '$piece' >> $PATH.b64") == null) return "Could not save."
         }
         val result = host.shell("base64 -d $PATH.b64 > $PATH && rm $PATH.b64 && echo OK")
-        return if (result?.contains("OK") == true) "Guardado en Descargas/ottodex-config.json" else "No se pudo guardar."
+        return if (result?.contains("OK") == true) "Saved to Download/ottodex-config.json" else "Could not save."
     }
 
     fun import(context: Context, host: BookHost): String {
-        val size = host.shell("wc -c < $PATH")?.trim()?.toIntOrNull() ?: return "No encuentro Descargas/ottodex-config.json"
-        if (size > 2_000_000) return "El archivo es demasiado grande."
+        val size = host.shell("wc -c < $PATH")?.trim()?.toIntOrNull() ?: return "Download/ottodex-config.json was not found"
+        if (size > 2_000_000) return "The file is too large."
         // Read in pieces: each reply is limited in size.
         val bytes = java.io.ByteArrayOutputStream()
         var block = 0
         while (block * 48_000 < size) {
-            val piece = host.shell("dd if=$PATH bs=48000 skip=$block count=1 2>/dev/null | base64") ?: return "No se pudo leer."
+            val piece = host.shell("dd if=$PATH bs=48000 skip=$block count=1 2>/dev/null | base64") ?: return "Could not read it."
             bytes.write(Base64.decode(piece, Base64.DEFAULT))
             block++
         }
-        val root = runCatching { JSONObject(bytes.toString("UTF-8")) }.getOrNull() ?: return "El archivo está dañado."
+        val root = runCatching { JSONObject(bytes.toString("UTF-8")) }.getOrNull() ?: return "The file is damaged."
         files.forEach { file ->
             val entries = root.optJSONObject(file) ?: return@forEach
             val editor = context.getSharedPreferences(file, Context.MODE_PRIVATE).edit()
@@ -335,6 +335,6 @@ internal object OttoBackup {
             }
             editor.apply()
         }
-        return "Importado. Cierra OttoDex por completo y ábrelo de nuevo."
+        return "Imported. Close OttoDex completely and open it again."
     }
 }

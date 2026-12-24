@@ -156,17 +156,17 @@ internal object OttoMapper {
         val target = host.mapperTarget()
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (target == null) {
-                Text("Abre primero el juego, haz clic en su ventana y vuelve aquí.", color = colors.onSurface)
+                Text("Open the game first, click its window and come back here.", color = colors.onSurface)
                 return@Column
             }
-            Text("Juego: $target", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
-            Button(onClick = { host.mapperEdit() }) { Text("Colocar botones") }
+            Text("Game: $target", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+            Button(onClick = { host.mapperEdit() }) { Text("Place buttons") }
             TextButton(onClick = { host.mapperToggle() }) {
-                Text(if (active && activePackage == target) "Desactivar mapeo" else "Activar mapeo")
+                Text(if (active && activePackage == target) "Turn mapping off" else "Turn mapping on")
             }
-            TextButton(onClick = { stop(); save(context, target, OttoProfile()) }) { Text("Borrar botones de este juego") }
-            Text("Atajo: Ctrl + Alt + M. Convierte teclas en toques; no mueve la cámara con el mouse. " +
-                "Algunos juegos en línea prohíben mapeadores.", color = colors.onSurfaceVariant)
+            TextButton(onClick = { stop(); save(context, target, OttoProfile()) }) { Text("Delete this game's buttons") }
+            Text("Shortcut: Ctrl + Alt + M. Turns keys into touches; it does not move the camera with the mouse. " +
+                "Some online games ban key mappers.", color = colors.onSurfaceVariant)
         }
     }
 }
@@ -213,15 +213,15 @@ internal class OttoEditor(
         }
         pending?.let { dot(it, "¿?", 24f, 0xCCCC6633.toInt()) }
         label(canvas, when {
-            placingStick -> "Haz clic en el centro de la palanca del juego"
-            pending != null -> "Presiona la tecla para este punto"
-            else -> "Clic: nuevo botón · clic sobre uno: quitarlo · Esc: terminar"
+            placingStick -> "Click the centre of the game's joystick"
+            pending != null -> "Press the key for this spot"
+            else -> "Click: new button · click one: remove it · Esc: done"
         }, width / 2f, 28 * density)
         paint.color = 0xFF222222.toInt()
         canvas.drawRoundRect(stickButton, 12 * density, 12 * density, paint)
         canvas.drawRoundRect(doneButton, 12 * density, 12 * density, paint)
-        label(canvas, "Palanca WASD", stickButton.centerX(), stickButton.centerY())
-        label(canvas, "Listo", doneButton.centerX(), doneButton.centerY())
+        label(canvas, "WASD stick", stickButton.centerX(), stickButton.centerY())
+        label(canvas, "Done", doneButton.centerX(), doneButton.centerY())
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

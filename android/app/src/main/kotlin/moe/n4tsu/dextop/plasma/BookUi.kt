@@ -402,6 +402,7 @@ internal class BookUi(
     private val poll = object : Runnable {
         override fun run() {
             host.background { OttoTasks.reenableExpired(context, host) }
+            OttoMixer.ensure(context, host)
             host.background {
                 val media = runCatching { host.controls.nowPlaying() }.getOrNull()
                 val art = if (media == null) null else runCatching { mediaArt(media.packageName) }.getOrNull()
@@ -650,7 +651,7 @@ internal class BookUi(
         if (revealed) {
             Box(Modifier.padding(top = 6.dp).clip(CircleShape).background(colors.surfaceContainerHigh)
                 .clickable { revealed = false; chrome.exitOttoFull() }.padding(horizontal = 16.dp, vertical = 10.dp)) {
-                Text("Salir de pantalla completa", style = MaterialTheme.typography.labelLarge, color = colors.onSurface)
+                Text("Exit full screen", style = MaterialTheme.typography.labelLarge, color = colors.onSurface)
             }
         } else {
             Box(Modifier.width(160.dp).height(8.dp)
@@ -954,12 +955,18 @@ internal class BookUi(
                         onTertiary = { panel.onTaskMiddleClicked(entry) },
                         onHover = { inside ->
                             hovered = inside
-                            if (inside) showTooltip(entry.label, anchor) else hideTooltip()
+                            // A running app shows its windows after a moment; otherwise its name.
+                            if (inside && running && BookStore.flag(context, "ottodex_preview", true)) {
+                                panel.onTaskHover(entry, anchor)
+                            } else {
+                                panel.onTaskHover(null, null)
+                                if (inside) showTooltip(entry.label, anchor) else hideTooltip()
+                            }
                         },
                     )
                     .combinedClickable(
                         onLongClick = { hideTooltip(); panel.onTaskContextMenu(entry, anchor) },
-                        onClick = { hideTooltip(); panel.onTaskClicked(entry, anchor) },
+                        onClick = { hideTooltip(); panel.onTaskHover(null, null); panel.onTaskClicked(entry, anchor) },
                     ),
                 contentAlignment = Alignment.Center,
             ) { DrawableIcon(entry.icon, 34.dp, if (running || entry.pinned) 255 else 160, Modifier.scale(lift)) }
@@ -1684,13 +1691,14 @@ internal class BookUi(
 
     private fun windowTitle(kind: String) = when (kind) {
         "settings" -> tr("uiDextopBookSettings")
-        "tools" -> "Herramientas"
-        "player" -> "Reproductor"
-        "mapper" -> "Mapeador de juegos"
+        "tools" -> "Tools"
+        "player" -> "Player"
+        "mapper" -> "Game key mapper"
+        "mixer" -> "Volume mixer"
         "terminal" -> "Terminal ADB"
-        "tasks" -> "Administrador de tareas"
-        "recorder" -> "Grabadora de pantalla"
-        "files" -> "Archivos"
+        "tasks" -> "Task manager"
+        "recorder" -> "Screen recorder"
+        "files" -> "Files"
         else -> tr("uiWidgets")
     }
 
@@ -1706,6 +1714,7 @@ internal class BookUi(
             "recorder" -> "M12,4a8,8 0,1 1,0 16a8,8 0,1 1,0 -16z"
             "files" -> "M3,5h7l2,2h9v12H3z"
             "player" -> "M7,4l13,8l-13,8z"
+            "mixer" -> "M3,9h4l5,-5v16l-5,-5H3zM15,8h2v8h-2zM19,5h2v14h-2z"
             // A game pad.
             "mapper" -> "M6,7h12a5,5 0,0 1,0 10h-2l-2,-2h-4l-2,2H6a5,5 0,0 1,0 -10z"
             else -> null
@@ -1767,8 +1776,9 @@ internal class BookUi(
                 Text(title, style = MaterialTheme.typography.labelLarge, color = tint, maxLines = 2)
             }
         }
-        val tiles = listOf("terminal" to "Terminal ADB", "tasks" to "Tareas", "files" to "Archivos",
-            "player" to "Reproductor", "recorder" to "Grabadora", "mapper" to "Mapeador")
+        val tiles = listOf("terminal" to "Terminal ADB", "tasks" to "Tasks", "files" to "Files",
+            "player" to "Player", "recorder" to "Recorder", "mapper" to "Key mapper") +
+            if (OttoMixer.enabled(context)) listOf("mixer" to "Volume mixer") else emptyList()
         BookPanelSurface(380.dp) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("OttoDex", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
@@ -1779,7 +1789,7 @@ internal class BookUi(
                         }
                     }
                 }
-                tile("recorder", if (OttoRec.recording) "Detener grabación" else "Grabar ahora", OttoRec.recording,
+                tile("recorder", if (OttoRec.recording) "Stop recording" else "Record now", OttoRec.recording,
                     Modifier.fillMaxWidth()) { OttoRec.toggle(context, host) { minimizeAll() } }
             }
         }
@@ -1881,6 +1891,7 @@ internal class BookUi(
                             "terminal" -> OttoTerminal.Content(host)
                             "tasks" -> OttoTasks.Content(context, host)
                             "player" -> OttoPlayer.Content()
+                            "mixer" -> OttoMixer.Content(context, host)
                             "mapper" -> OttoMapper.Content(context, host)
                             "recorder" -> OttoRec.Content(context, host) { minimizeAll() }
                             "files" -> OttoFiles.Content(context, host) { file -> OttoPlayer.play(file); openWindow("player") }

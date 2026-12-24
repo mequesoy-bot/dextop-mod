@@ -59,7 +59,7 @@ internal object OttoFiles {
         fun work(action: () -> Boolean) {
             scope.launch {
                 val done = withContext(Dispatchers.IO) { runCatching(action).getOrDefault(false) }
-                message = if (done) "Hecho." else "No se pudo."
+                message = if (done) "Hecho." else "It did not work."
                 version++
             }
         }
@@ -70,7 +70,7 @@ internal object OttoFiles {
             if (OttoPlayer.handles(file)) { play(file); return }
             MediaScannerConnection.scanFile(context, arrayOf(file.path), null) { _, uri ->
                 Handler(Looper.getMainLooper()).post {
-                    if (uri == null) { message = "Este archivo no se puede abrir desde aquí."; return@post }
+                    if (uri == null) { message = "This file cannot be opened from here."; return@post }
                     val type = MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
                     host.openSystemSettings(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -81,14 +81,14 @@ internal object OttoFiles {
             Row {
                 TextButton(onClick = {
                     if (folder.path != "/storage/emulated/0") folder = folder.parentFile ?: folder
-                }) { Text("Atrás") }
-                Text(folder.path.removePrefix("/storage/emulated/0").ifEmpty { "Almacenamiento" },
+                }) { Text("Back") }
+                Text(folder.path.removePrefix("/storage/emulated/0").ifEmpty { "Storage" },
                     color = colors.onSurface, modifier = Modifier.padding(top = 12.dp))
             }
             Row {
                 TextField(name, { name = it }, Modifier.weight(1f), singleLine = true,
-                    placeholder = { Text("Nombre nuevo") })
-                TextButton(onClick = { typed()?.let { target -> work { target.mkdir() } } }) { Text("Crear carpeta") }
+                    placeholder = { Text("New name") })
+                TextButton(onClick = { typed()?.let { target -> work { target.mkdir() } } }) { Text("New folder") }
             }
             clipboard?.let { source ->
                 Row {
@@ -104,19 +104,19 @@ internal object OttoFiles {
                             else if (move && source.renameTo(target)) true
                             else source.copyRecursively(target) && (!move || source.deleteRecursively())
                         }
-                    }) { Text("Pegar ${source.name}") }
-                    TextButton(onClick = { clipboard = null }) { Text("Cancelar") }
+                    }) { Text("Paste ${source.name}") }
+                    TextButton(onClick = { clipboard = null }) { Text("Cancel") }
                 }
             }
             selected?.let { file ->
                 Text(file.name, color = colors.primary)
                 Row {
-                    TextButton(onClick = { clipboard = file; moving = false }) { Text("Copiar") }
-                    TextButton(onClick = { clipboard = file; moving = true }) { Text("Mover") }
-                    TextButton(onClick = { typed()?.let { target -> work { file.renameTo(target) } } }) { Text("Renombrar") }
+                    TextButton(onClick = { clipboard = file; moving = false }) { Text("Copy") }
+                    TextButton(onClick = { clipboard = file; moving = true }) { Text("Move") }
+                    TextButton(onClick = { typed()?.let { target -> work { file.renameTo(target) } } }) { Text("Rename") }
                     TextButton(onClick = {
                         if (confirm) work { file.deleteRecursively() } else confirm = true
-                    }) { Text(if (confirm) "¿Seguro? Borrar" else "Borrar", color = colors.error) }
+                    }) { Text(if (confirm) "Sure? Delete" else "Delete", color = colors.error) }
                 }
             }
             if (message.isNotEmpty()) Text(message, color = colors.primary)

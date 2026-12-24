@@ -141,7 +141,7 @@ internal class BookSettingsContent(
         Page("widgets", "widgets", tr("uiWidgets"), tr("uiAddRemove")),
         Page("windows", "web_asset", tr("uiWindows"), tr("uiHotCornerVirtualDesktopsAnimations")),
         Page("experimental", "interests", tr("uiExperimental"), tr("uiLinuxDesktopFolder")),
-        Page("ottodex", "tune", "OttoDex", "Barra, pantalla completa y teclas"),
+        Page("ottodex", "tune", "OttoDex", "Taskbar, full screen and keys"),
         Page("about", "info", tr("uiAboutDextopBook"), tr("uiVersion")),
     )
 
