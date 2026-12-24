@@ -715,6 +715,24 @@ internal abstract class CompositedWindowShell(
     }
 
     // region lifecycle
+    /** The OttoDex name over the desktop while it gets ready, then a fade into it. */
+    private fun showLoadingScreen() {
+        val cover = android.widget.ImageView(root.context).apply {
+            setBackgroundColor(android.graphics.Color.BLACK)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            setImageResource(moe.n4tsu.dextop.R.drawable.ottodex_loading)
+            // Clicks must not reach a desktop that cannot be seen yet.
+            isClickable = true
+        }
+        root.addView(cover, FrameLayout.LayoutParams(-1, -1))
+        // The panels are added while the shell starts; stay above them.
+        handler.post { cover.bringToFront() }
+        handler.postDelayed({
+            cover.bringToFront()
+            cover.animate().alpha(0f).setDuration(600L).withEndAction { root.removeView(cover) }.start()
+        }, 1_500L)
+    }
+
     override fun start() {
         if (running) return
         running = true
@@ -726,6 +744,7 @@ internal abstract class CompositedWindowShell(
         appRepository.refresh { invalidateDesktopPanel(); if (autoMode) autoUi?.refreshPage() }
         if (!autoMode) ensureDefaults()
         buildRoot()
+        if (book && !autoMode) showLoadingScreen()
         LinuxContainerClient.addListener(linuxListener)
         // Installed, removed or updated apps show up without reconnecting.
         service.registerReceiver(packagesChanged, android.content.IntentFilter().apply {
