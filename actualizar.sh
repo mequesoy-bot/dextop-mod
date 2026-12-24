@@ -1,9 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Builds OttoDex Beta 1.0.1 and publishes it only after you type SI.
+# Builds OttoDex Beta 1.0.2 and publishes it only after you type SI.
 set -e
 cd ~/dex
 git add -A
-git diff --cached --quiet || git commit -q -m "OttoDex Beta 1.0.1: new logo and splash"
+git diff --cached --quiet || git commit -q -m "OttoDex Beta 1.0.2: loading screen fix"
 git push -q
 gh workflow run ottodex-release.yml
 sleep 15
@@ -13,13 +13,13 @@ if ! gh run watch "$ID" --exit-status; then
   echo "Fallo. No se publico nada. Adjunta Descargas/error.txt en el chat."
   exit 1
 fi
-OUT=~/storage/downloads/OttoDex-1.0.1-beta
+OUT=~/storage/downloads/OttoDex-1.0.2-beta
 mkdir -p $OUT
 rm -f $OUT/*.apk
 gh run download "$ID" -n ottodex-release -D $OUT
-mv $OUT/app-github-release.apk $OUT/OttoDex-1.0.1-beta.apk
-echo "Instala y prueba Descargas/OttoDex-1.0.1-beta/OttoDex-1.0.1-beta.apk"
+mv $OUT/app-github-release.apk $OUT/OttoDex-1.0.2-beta.apk
+echo "Instala y prueba Descargas/OttoDex-1.0.2-beta/OttoDex-1.0.2-beta.apk"
 read -r -p "Escribe SI para publicarlo: " OK
 [ "$OK" = "SI" ] || { echo "No se publico."; exit 0; }
-gh release create v1.0.1-beta $OUT/OttoDex-1.0.1-beta.apk -R mequesoy-bot/dextop-mod --prerelease \
-  --title "OttoDex Beta V1.0.1" --notes "New logo and start-up animation."
+gh release create v1.0.2-beta $OUT/OttoDex-1.0.2-beta.apk -R mequesoy-bot/dextop-mod --prerelease \
+  --title "OttoDex Beta V1.0.2" --notes "Fixes the loading screen."

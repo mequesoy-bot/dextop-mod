@@ -2939,6 +2939,8 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
             Log.w(logTag, "Ignoring session start on an obsolete accessibility service")
             return
         }
+        // First thing of a new session, before anything else is drawn.
+        if (!active) OttoCover.show(this)
         // Do not let the delayed detach from "temporarily return to Android"
         // tear down a session that has already been resumed.
         pauseDisableSelfRunnable?.let(pauseLifecycleHandler::removeCallbacks)
@@ -3205,6 +3207,7 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
                 OperationLog.i(this, "PlasmaShell", "switched to system window manager reason=$reason")
             }
             startSystemFreeform()
+            OttoCover.ready()
             return true
         }
         stopSystemFreeform()
@@ -3240,6 +3243,7 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
                     if (carShell) carVisibleArea?.let { r -> it.setAutoViewport(r[0],r[1],r[2],r[3]) }
                 }
         }.onSuccess {
+            OttoCover.ready()
             OperationLog.i(this, "PlasmaShell", "Dextop window manager active display=$targetDisplayId reason=$reason")
         }.onFailure {
             plasmaShell = null
@@ -3547,6 +3551,8 @@ class MirrorService : AccessibilityService(), SurfaceHolder.Callback {
             setFitInsetsIgnoringVisibility(true)
         }
         windowManager?.addView(cursor, cursorParams)
+        // Back above the desktop and the cursor layer just added.
+        OttoCover.show(this)
         updateCursorPosition()
         Log.i(logTag, "fullscreen accessibility overlay added")
     }
