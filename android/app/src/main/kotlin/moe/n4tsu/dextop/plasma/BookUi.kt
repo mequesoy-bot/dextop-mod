@@ -937,7 +937,9 @@ internal class BookUi(
     private fun DockItem(entry: PanelTask) {
         val colors = MaterialTheme.colorScheme
         val running = entry.windows.isNotEmpty()
-        var anchor = RectF()
+        // The pointer handler is created once, so it has to read values that stay current.
+        var anchor by remember { mutableStateOf(RectF()) }
+        val current by androidx.compose.runtime.rememberUpdatedState(entry)
         var hovered by remember { mutableStateOf(false) }
         val indicator by animateDpAsState(when {
             entry.active -> 16.dp
@@ -951,16 +953,17 @@ internal class BookUi(
                     .background(if (hovered || entry.active) colors.onSurface.copy(alpha = if (entry.active) .12f else .08f) else Color.Transparent)
                     .onScreen { anchor = it; iconRects[entry.packageName] = it }
                     .pointerButtons(
-                        onSecondary = { hideTooltip(); panel.onTaskContextMenu(entry, anchor) },
-                        onTertiary = { panel.onTaskMiddleClicked(entry) },
+                        onSecondary = { hideTooltip(); panel.onTaskContextMenu(current, anchor) },
+                        onTertiary = { panel.onTaskMiddleClicked(current) },
                         onHover = { inside ->
                             hovered = inside
                             // A running app shows its windows after a moment; otherwise its name.
-                            if (inside && running && BookStore.flag(context, "ottodex_preview", true)) {
-                                panel.onTaskHover(entry, anchor)
+                            if (inside && current.windows.isNotEmpty() && BookStore.flag(context, "ottodex_preview", true)) {
+                                hideTooltip()
+                                panel.onTaskHover(current, anchor)
                             } else {
                                 panel.onTaskHover(null, null)
-                                if (inside) showTooltip(entry.label, anchor) else hideTooltip()
+                                if (inside) showTooltip(current.label, anchor) else hideTooltip()
                             }
                         },
                     )
