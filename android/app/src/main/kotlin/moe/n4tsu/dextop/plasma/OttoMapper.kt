@@ -31,6 +31,11 @@ internal class OttoProfile(
     val keys: MutableMap<Int, PointF> = mutableMapOf(),
     /** Centre of the on-screen stick that W A S D move. */
     var stick: PointF? = null,
+    /** Where a finger drags to turn the camera, and what the mouse buttons touch. */
+    var look: PointF? = null,
+    var fire: PointF? = null,
+    var aim: PointF? = null,
+    var sensitivity: Float = 1f,
 )
 
 /** Keyboard to touch, for games without keyboard or controller support. */
@@ -52,7 +57,12 @@ internal object OttoMapper {
                 val point = keys.getJSONArray(code)
                 profile.keys[code.toInt()] = PointF(point.getDouble(0).toFloat(), point.getDouble(1).toFloat())
             }
-            root.optJSONArray("stick")?.let { profile.stick = PointF(it.getDouble(0).toFloat(), it.getDouble(1).toFloat()) }
+            fun point(name: String) = root.optJSONArray(name)?.let { PointF(it.getDouble(0).toFloat(), it.getDouble(1).toFloat()) }
+            profile.stick = point("stick")
+            profile.look = point("look")
+            profile.fire = point("fire")
+            profile.aim = point("aim")
+            profile.sensitivity = root.optDouble("sensitivity", 1.0).toFloat()
         }
         return profile
     }
@@ -63,7 +73,10 @@ internal object OttoMapper {
             keys.put(code.toString(), org.json.JSONArray().put(p.x.toDouble()).put(p.y.toDouble()))
         }
         val root = JSONObject().put("keys", keys)
-        profile.stick?.let { root.put("stick", org.json.JSONArray().put(it.x.toDouble()).put(it.y.toDouble())) }
+        listOf("stick" to profile.stick, "look" to profile.look, "fire" to profile.fire, "aim" to profile.aim).forEach { (name, p) ->
+            p?.let { root.put(name, org.json.JSONArray().put(it.x.toDouble()).put(it.y.toDouble())) }
+        }
+        root.put("sensitivity", profile.sensitivity.toDouble())
         prefs(context).edit().putString("ottodex_map_$pkg", root.toString()).apply()
     }
 
@@ -78,7 +91,8 @@ internal object OttoMapper {
         release()
         profile = load(context, pkg)
         activePackage = pkg
-        active = profile.keys.isNotEmpty() || profile.stick != null
+        active = profile.keys.isNotEmpty() || profile.stick != null || profile.look != null ||
+            profile.fire != null || profile.aim != null
     }
 
     fun stop() {
@@ -86,8 +100,61 @@ internal object OttoMapper {
         active = false
     }
 
+    val hasMouseControls get() = profile.look != null || profile.fire != null || profile.aim != null
+    private const val LOOK = -2
+    private const val FIRE = -3
+    private const val AIM = -4
+    private val idle = android.os.Handler(android.os.Looper.getMainLooper())
+    private val liftLook = Runnable { lift(LOOK) }
+
+    /** One captured mouse event: movement drags the camera finger, buttons tap their spots. */
+    fun mouse(event: MotionEvent, width: Int, height: Int, sink: (MotionEvent) -> Unit) {
+        inject = sink
+        val button = when (event.actionButton) {
+            MotionEvent.BUTTON_PRIMARY -> FIRE to profile.fire
+            MotionEvent.BUTTON_SECONDARY -> AIM to profile.aim
+            else -> null
+        }
+        when (event.actionMasked) {
+            MotionEvent.ACTION_BUTTON_PRESS -> button?.let { (id, p) ->
+                if (p != null && id !in fingers) press(id, PointF(p.x * width, p.y * height))
+            }
+            MotionEvent.ACTION_BUTTON_RELEASE -> button?.let { (id, _) -> lift(id) }
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_HOVER_MOVE -> {
+                val centre = profile.look ?: return
+                var dx = event.x
+                var dy = event.y
+                for (i in 0 until event.historySize) {
+                    dx += event.getHistoricalX(i)
+                    dy += event.getHistoricalY(i)
+                }
+                dx *= profile.sensitivity
+                dy *= profile.sensitivity
+                if (dx == 0f && dy == 0f) return
+                val start = PointF(centre.x * width, centre.y * height)
+                if (LOOK !in fingers) press(LOOK, PointF(start.x, start.y))
+                var from = fingers[LOOK]!!.second
+                // Out of room: lift and put the finger back in the middle.
+                val x = from.x + dx
+                val y = from.y + dy
+                if (kotlin.math.abs(x - start.x) > width * .2f || kotlin.math.abs(y - start.y) > height * .3f ||
+                    x < 1f || y < 1f || x > width - 1f || y > height - 1f) {
+                    lift(LOOK)
+                    press(LOOK, PointF(start.x, start.y))
+                    from = start
+                }
+                val slot = fingers[LOOK]!!.first
+                fingers[LOOK] = slot to PointF((from.x + dx).coerceIn(1f, width - 1f), (from.y + dy).coerceIn(1f, height - 1f))
+                send(MotionEvent.ACTION_MOVE)
+                idle.removeCallbacks(liftLook)
+                idle.postDelayed(liftLook, 250L)
+            }
+        }
+    }
+
     /** Lifts every finger, so no button stays held after a window change. */
     fun release() {
+        idle.removeCallbacks(liftLook)
         if (fingers.isNotEmpty()) send(MotionEvent.ACTION_CANCEL)
         fingers.clear()
         directions.clear()
@@ -165,7 +232,20 @@ internal object OttoMapper {
                 Text(if (active && activePackage == target) "Turn mapping off" else "Turn mapping on")
             }
             TextButton(onClick = { stop(); save(context, target, OttoProfile()) }) { Text("Delete this game's buttons") }
-            Text("Shortcut: Ctrl + Alt + M. Turns keys into touches; it does not move the camera with the mouse. " +
+            var sensitivity by androidx.compose.runtime.remember(target) { mutableStateOf(load(context, target).sensitivity) }
+            Text("Mouse sensitivity", color = colors.onSurface)
+            androidx.compose.foundation.layout.Row {
+                listOf("Low" to .6f, "Medium" to 1f, "High" to 1.6f).forEach { (label, value) ->
+                    TextButton(onClick = {
+                        sensitivity = value
+                        save(context, target, load(context, target).also { it.sensitivity = value })
+                        if (active) start(context, target)
+                    }) { Text(if (sensitivity == value) "● $label" else label) }
+                }
+            }
+            Text("Shooting mode: press F1 to capture the mouse, F1 or Esc to release it. Needs a real mouse.",
+                color = colors.onSurface)
+            Text("Shortcut: Ctrl + Alt + M. Turns keys and mouse into touches. " +
                 "Some online games ban key mappers.", color = colors.onSurfaceVariant)
         }
     }
@@ -178,11 +258,13 @@ internal class OttoEditor(
     private val done: () -> Unit,
 ) : View(context) {
     private var pending: PointF? = null
-    private var placingStick = false
+    /** Which special control the next click places; -1 when placing a key. */
+    private var placing = -1
+    private val specials = listOf("WASD stick", "Camera", "Left click", "Right click", "Done")
     private val density = resources.displayMetrics.density
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val stickButton get() = RectF(12 * density, height - 56 * density, 172 * density, height - 12 * density)
-    private val doneButton get() = RectF(184 * density, height - 56 * density, 300 * density, height - 12 * density)
+    private fun special(index: Int) = RectF(width * index / 5f + 4 * density, height - 52 * density,
+        width * (index + 1) / 5f - 4 * density, height - 10 * density)
 
     fun assign(code: Int) {
         val spot = pending ?: return
@@ -211,30 +293,48 @@ internal class OttoEditor(
         profile.keys.forEach { (code, p) ->
             dot(p, KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_"), 24f, 0xCC3366CC.toInt())
         }
+        profile.look?.let { dot(it, "CAM", 30f, 0x80AA44AA.toInt()) }
+        profile.fire?.let { dot(it, "LMB", 24f, 0xCCAA3333.toInt()) }
+        profile.aim?.let { dot(it, "RMB", 24f, 0xCCAA7733.toInt()) }
         pending?.let { dot(it, "¿?", 24f, 0xCCCC6633.toInt()) }
         label(canvas, when {
-            placingStick -> "Click the centre of the game's joystick"
+            placing == 0 -> "Click the centre of the game's joystick"
+            placing == 1 -> "Click an empty area where you drag to look around"
+            placing >= 2 -> "Click the game button for that mouse button"
             pending != null -> "Press the key for this spot"
             else -> "Click: new button · click one: remove it · Esc: done"
         }, width / 2f, 28 * density)
-        paint.color = 0xFF222222.toInt()
-        canvas.drawRoundRect(stickButton, 12 * density, 12 * density, paint)
-        canvas.drawRoundRect(doneButton, 12 * density, 12 * density, paint)
-        label(canvas, "WASD stick", stickButton.centerX(), stickButton.centerY())
-        label(canvas, "Done", doneButton.centerX(), doneButton.centerY())
+        specials.forEachIndexed { index, name ->
+            val box = special(index)
+            paint.color = 0xFF222222.toInt()
+            canvas.drawRoundRect(box, 12 * density, 12 * density, paint)
+            label(canvas, name, box.centerX(), box.centerY())
+        }
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked != MotionEvent.ACTION_UP) return true
-        if (doneButton.contains(event.x, event.y)) { done(); return true }
-        if (stickButton.contains(event.x, event.y)) { placingStick = true; pending = null; invalidate(); return true }
+        val chosen = specials.indices.firstOrNull { special(it).contains(event.x, event.y) }
+        if (chosen == specials.lastIndex) { done(); return true }
+        if (chosen != null) { placing = chosen; pending = null; invalidate(); return true }
         val spot = PointF(event.x / width, event.y / height)
         fun near(p: PointF) = kotlin.math.hypot(p.x * width - event.x, p.y * height - event.y) < 28 * density
         val existing = profile.keys.entries.firstOrNull { near(it.value) }?.key
         when {
-            placingStick -> { profile.stick = spot; placingStick = false }
+            placing >= 0 -> {
+                when (placing) {
+                    0 -> profile.stick = spot
+                    1 -> profile.look = spot
+                    2 -> profile.fire = spot
+                    else -> profile.aim = spot
+                }
+                placing = -1
+            }
             existing != null -> profile.keys.remove(existing)
             profile.stick?.let(::near) == true -> profile.stick = null
+            profile.look?.let(::near) == true -> profile.look = null
+            profile.fire?.let(::near) == true -> profile.fire = null
+            profile.aim?.let(::near) == true -> profile.aim = null
             else -> pending = spot
         }
         invalidate()

@@ -680,8 +680,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final request = await client.getUrl(
         Uri.parse(
           preReleases
-              ? 'https://api.github.com/repos/NarYuki/Dextop/releases?per_page=30'
-              : 'https://api.github.com/repos/NarYuki/Dextop/releases/latest',
+              ? 'https://api.github.com/repos/mequesoy-bot/dextop-mod/releases?per_page=30'
+              : 'https://api.github.com/repos/mequesoy-bot/dextop-mod/releases/latest',
         ),
       );
       request.headers

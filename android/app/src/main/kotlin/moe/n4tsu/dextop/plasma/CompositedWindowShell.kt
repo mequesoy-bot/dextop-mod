@@ -32,6 +32,7 @@ import android.view.InputDevice
 import android.view.Surface
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.Toast
 import moe.n4tsu.dextop.DisplayEnvironmentSettings
 import moe.n4tsu.dextop.linux.LinuxContainerClient
 import moe.n4tsu.dextop.linux.LinuxAppContainers
@@ -2564,6 +2565,12 @@ internal abstract class CompositedWindowShell(
     }
 
     override fun captureLost(window: V2Window) {
+        // The system took the mouse back (focus change): leave shooting mode.
+        if (window === ottoMouseWindow && !window.view.content.hasPointerCapture()) {
+            ottoMouseWindow = null
+            window.view.content.setOnCapturedPointerListener(null)
+            OttoMapper.release()
+        }
         val buttons = window.linuxPointer.buttons
         window.linuxPointer.buttons = 0
         window.linuxRelativeMotion.reset()
@@ -4178,8 +4185,8 @@ internal abstract class CompositedWindowShell(
 
     // region Book host
     override val controls: PlasmaSystemControls get() = systemControls
-    override fun shell(command: String): String? = host.privilegedCommand(
-        "sh", "-c", "timeout 30 sh -c \"\$0\" 2>&1 | head -c 100000; true", command)
+    override fun shell(command: String, seconds: Int): String? = host.privilegedCommand(
+        "sh", "-c", "timeout $seconds sh -c \"\$0\" 2>&1 | head -c 100000; true", command)
     override fun background(work: () -> Unit) = systemExecutor.execute { runCatching(work).onFailure { host.log("Book: ${it.message}") } }
     override fun closePanel() = dismissPopup()
     override fun settings(): PlasmaSettings = settings
@@ -4585,6 +4592,7 @@ internal abstract class CompositedWindowShell(
 
     override fun mapperToggle() {
         val pkg = mapperWindow()?.packageName ?: return
+        ottoMouseOff()
         if (OttoMapper.active && OttoMapper.activePackage == pkg) OttoMapper.stop() else OttoMapper.start(service, pkg)
         bookUi?.minimizeAll()
     }
@@ -4593,6 +4601,7 @@ internal abstract class CompositedWindowShell(
         val window = mapperWindow() ?: return
         val root = popupLayer.parent as? FrameLayout ?: return
         if (ottoEditor != null) return
+        ottoMouseOff()
         OttoMapper.stop()
         bookUi?.minimizeAll()
         val pkg = window.packageName
@@ -4613,6 +4622,34 @@ internal abstract class CompositedWindowShell(
         ottoEditor = editor
     }
 
+    private var ottoMouseWindow: V2Window? = null
+
+    private fun ottoMouseOn(window: V2Window) {
+        val content = window.view.content
+        ottoMouseWindow = window
+        val shellDisplay = displayId
+        runCatching { wmExecutor.execute { bridge.focusDisplay(shellDisplay) } }
+        content.isFocusable = true
+        content.isFocusableInTouchMode = true
+        content.setOnCapturedPointerListener { _, event ->
+            OttoMapper.mouse(event, window.displayWidth, window.displayHeight) { injectAsync(it, window.displayId) }
+            true
+        }
+        // Capture is only granted once our window has the focus.
+        content.postDelayed({
+            if (ottoMouseWindow === window) { content.requestFocus(); content.requestPointerCapture() }
+        }, 150L)
+        Toast.makeText(service, "Shooting mode. F1 or Esc to release the mouse.", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun ottoMouseOff() {
+        val window = ottoMouseWindow ?: return
+        ottoMouseWindow = null
+        window.view.content.setOnCapturedPointerListener(null)
+        window.view.content.releasePointerCapture()
+        OttoMapper.release()
+    }
+
     private fun ottoMapperKey(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
         ottoEditor?.let { editor ->
@@ -4627,7 +4664,14 @@ internal abstract class CompositedWindowShell(
         if (window == null || window.packageName != OttoMapper.activePackage || bookFocus || popup != null ||
             event.isMetaPressed || (event.isCtrlPressed && event.isAltPressed)) {
             OttoMapper.release()
+            if (window == null || window.packageName != OttoMapper.activePackage || bookFocus) ottoMouseOff()
             return false
+        }
+        val capturing = ottoMouseWindow != null
+        if (event.keyCode == KeyEvent.KEYCODE_F1 && OttoMapper.hasMouseControls ||
+            event.keyCode == KeyEvent.KEYCODE_ESCAPE && capturing) {
+            if (down && event.repeatCount == 0) { if (capturing) ottoMouseOff() else ottoMouseOn(window) }
+            return true
         }
         return OttoMapper.key(event, window.displayWidth, window.displayHeight) { injectAsync(it, window.displayId) }
     }

@@ -44,7 +44,7 @@ import java.util.Locale
 internal interface BookHost {
     val controls: PlasmaSystemControls
     /** Runs a shell command with Dextop's privileged access; blocks. Null when it could not run. */
-    fun shell(command: String): String?
+    fun shell(command: String, seconds: Int = 30): String?
     /** Puts the active app in full screen while it alone is recorded, and back afterwards. */
     fun recordingFullScreen(on: Boolean)
     /** Package of the app the key mapper would act on, if a window holds one. */

@@ -34,7 +34,29 @@ import kotlinx.coroutines.withContext
 
 /** A small file explorer for the shared storage. */
 internal object OttoFiles {
-    private var folder by mutableStateOf(File("/storage/emulated/0"))
+    private const val ROOT = "/storage/emulated/0"
+    private var folder by mutableStateOf(File(ROOT))
+    // Which entries of a protected folder are folders: File cannot tell there.
+    private val shellFolders = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+
+    /** Android/data and Android/obb are closed to apps; ADB access can open them. */
+    private fun protectedPath(file: File) = file.path == "$ROOT/Android" || file.path.startsWith("$ROOT/Android/")
+    private fun isFolder(file: File) = if (protectedPath(file)) file.path in shellFolders else file.isDirectory
+    private fun quote(file: File) = "'" + file.path.replace("'", "'\\''") + "'"
+
+    private fun run(host: BookHost, command: String, seconds: Int = 30) =
+        host.shell("$command && echo __OTTO_OK__", seconds)?.contains("__OTTO_OK__") == true
+
+    private fun list(host: BookHost, parent: File): List<File>? {
+        if (!protectedPath(parent)) return parent.listFiles()?.toList().orEmpty()
+        val output = host.shell("ls -1Ap ${quote(parent)} && echo __OTTO_OK__") ?: return null
+        if (!output.contains("__OTTO_OK__")) return null
+        return output.substringBefore("__OTTO_OK__").lines().filter { it.isNotEmpty() }.map { name ->
+            File(parent, name.removeSuffix("/")).also {
+                if (name.endsWith("/")) shellFolders.add(it.path) else shellFolders.remove(it.path)
+            }
+        }
+    }
 
     @Composable
     fun Content(context: Context, host: BookHost, play: (File) -> Unit) {
@@ -51,7 +73,9 @@ internal object OttoFiles {
         LaunchedEffect(folder, version) {
             entries = withContext(Dispatchers.IO) {
                 if (version == 0) host.shell("appops set ${context.packageName} MANAGE_EXTERNAL_STORAGE allow")
-                folder.listFiles()?.sortedWith(compareBy<File>({ !it.isDirectory }, { it.name.lowercase() })).orEmpty()
+                val found = list(host, folder)
+                if (found == null) message = "No ADB access to this folder."
+                found.orEmpty().sortedWith(compareBy<File>({ !isFolder(it) }, { it.name.lowercase() }))
             }
             selected = null
             confirm = false
@@ -65,8 +89,21 @@ internal object OttoFiles {
         }
         /** A free name inside [folder] for the typed text, never a path. */
         fun typed(): File? = name.trim().takeIf { it.isNotEmpty() && '/' !in it && it != "." && it != ".." }
-            ?.let { File(folder, it) }?.takeIf { !it.exists() }
+            ?.let { File(folder, it) }?.takeIf { new -> !new.exists() && entries.none { it.name == new.name } }
         fun open(file: File) {
+            if (protectedPath(file)) {
+                // Other apps cannot read there: open a copy from Downloads.
+                scope.launch {
+                    val copy = File("$ROOT/Download/OttoDex-temp", file.name)
+                    message = "Copying to open…"
+                    val done = withContext(Dispatchers.IO) {
+                        run(host, "mkdir -p ${quote(copy.parentFile!!)} && cp ${quote(file)} ${quote(copy)}", 600)
+                    }
+                    if (done) { message = "Opened a copy from Download/OttoDex-temp."; open(copy) }
+                    else message = "Could not copy the file."
+                }
+                return
+            }
             if (OttoPlayer.handles(file)) { play(file); return }
             MediaScannerConnection.scanFile(context, arrayOf(file.path), null) { _, uri ->
                 Handler(Looper.getMainLooper()).post {
@@ -80,27 +117,34 @@ internal object OttoFiles {
         Column(Modifier.fillMaxSize().padding(12.dp)) {
             Row {
                 TextButton(onClick = {
-                    if (folder.path != "/storage/emulated/0") folder = folder.parentFile ?: folder
+                    if (folder.path != ROOT) folder = folder.parentFile ?: folder
                 }) { Text("Back") }
-                Text(folder.path.removePrefix("/storage/emulated/0").ifEmpty { "Storage" },
+                Text(folder.path.removePrefix(ROOT).ifEmpty { "Storage" },
                     color = colors.onSurface, modifier = Modifier.padding(top = 12.dp))
+            }
+            Row {
+                listOf("Data" to "data", "Obb" to "obb", "Media" to "media").forEach { (label, child) ->
+                    TextButton(onClick = { folder = File("$ROOT/Android/$child") }) { Text(label) }
+                }
             }
             Row {
                 TextField(name, { name = it }, Modifier.weight(1f), singleLine = true,
                     placeholder = { Text("New name") })
-                TextButton(onClick = { typed()?.let { target -> work { target.mkdir() } } }) { Text("New folder") }
+                TextButton(onClick = { typed()?.let { target -> work { if (protectedPath(target)) run(host, "mkdir ${quote(target)}") else target.mkdir() } } }) { Text("New folder") }
             }
             clipboard?.let { source ->
                 Row {
                     TextButton(onClick = {
                         var target = File(folder, source.name)
-                        if (target.exists()) target = File(folder, "copia_${System.currentTimeMillis()}_${source.name}")
+                        if (target.exists() || entries.any { it.name == source.name }) target = File(folder, "copia_${System.currentTimeMillis()}_${source.name}")
                         val move = moving
                         clipboard = null
                         work {
                             // A folder cannot go inside itself.
                             if (folder.canonicalPath == source.canonicalPath ||
                                 folder.canonicalPath.startsWith(source.canonicalPath + "/")) false
+                            else if (protectedPath(source) || protectedPath(target))
+                                run(host, (if (move) "mv " else "cp -r ") + quote(source) + " " + quote(target), 600)
                             else if (move && source.renameTo(target)) true
                             else source.copyRecursively(target) && (!move || source.deleteRecursively())
                         }
@@ -113,9 +157,14 @@ internal object OttoFiles {
                 Row {
                     TextButton(onClick = { clipboard = file; moving = false }) { Text("Copy") }
                     TextButton(onClick = { clipboard = file; moving = true }) { Text("Move") }
-                    TextButton(onClick = { typed()?.let { target -> work { file.renameTo(target) } } }) { Text("Rename") }
+                    TextButton(onClick = { typed()?.let { target -> work { if (protectedPath(file)) run(host, "mv ${quote(file)} ${quote(target)}") else file.renameTo(target) } } }) { Text("Rename") }
                     TextButton(onClick = {
-                        if (confirm) work { file.deleteRecursively() } else confirm = true
+                        // Never the Android folder or its main folders.
+                        val core = file.path in listOf("$ROOT/Android", "$ROOT/Android/data", "$ROOT/Android/obb", "$ROOT/Android/media")
+                        if (core) message = "This folder cannot be deleted."
+                        else if (confirm) work {
+                            if (protectedPath(file)) run(host, "rm -rf ${quote(file)}", 600) else file.deleteRecursively()
+                        } else confirm = true
                     }) { Text(if (confirm) "Sure? Delete" else "Delete", color = colors.error) }
                 }
             }
@@ -123,9 +172,9 @@ internal object OttoFiles {
             LazyColumn(Modifier.weight(1f)) {
                 items(entries) { file ->
                     Row(Modifier.fillMaxWidth()) {
-                        Text((if (file.isDirectory) "📁 " else "📄 ") + file.name, color = colors.onSurface,
+                        Text((if (isFolder(file)) "📁 " else "📄 ") + file.name, color = colors.onSurface,
                             modifier = Modifier.weight(1f).clickable {
-                                if (file.isDirectory) folder = file else open(file)
+                                if (isFolder(file)) folder = file else open(file)
                             }.padding(vertical = 10.dp))
                         TextButton(onClick = { selected = file; name = ""; confirm = false }) { Text("⋮") }
                     }
