@@ -1,13 +1,11 @@
 package moe.n4tsu.dextop
 
 import android.accessibilityservice.AccessibilityService
-import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.WindowManager
-import android.widget.ImageView
 
 /** The loading screen: its own window, above the desktop and Dextop's other layers. */
 internal object OttoCover {
@@ -29,11 +27,8 @@ internal object OttoCover {
     fun show(service: AccessibilityService) {
         if (leaving) return
         val windows = service.getSystemService(WindowManager::class.java)
-        val next = ImageView(service).apply {
-            setBackgroundColor(Color.BLACK)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            setImageResource(R.drawable.ottodex_loading)
-        }
+        if (cover == null) OttoIntro.rewind()
+        val next = OttoIntro(service)
         val params = WindowManager.LayoutParams(
             -1, -1,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -62,7 +57,8 @@ internal object OttoCover {
     fun ready() {
         if (cover == null || leaving) return
         handler.removeCallbacks(fade)
-        handler.postDelayed(fade, 1_500L)
+        // Let the word finish and rest a moment on it.
+        handler.postDelayed(fade, maxOf(OttoIntro.remaining() + 600L, 600L))
     }
 
     fun remove() {
