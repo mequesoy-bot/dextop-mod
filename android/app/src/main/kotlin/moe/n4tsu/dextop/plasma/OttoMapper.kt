@@ -98,6 +98,8 @@ internal object OttoMapper {
     fun stop() {
         release()
         active = false
+        // It points at a window of the desktop.
+        inject = null
     }
 
     val hasMouseControls get() = profile.look != null || profile.fire != null || profile.aim != null

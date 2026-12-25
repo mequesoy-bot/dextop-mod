@@ -787,6 +787,14 @@ internal abstract class CompositedWindowShell(
         systemExecutor.shutdown()
         runCatching { service.unregisterReceiver(trayReceiver) }
         bookUi?.destroy()
+        // OttoDex's shared objects must not hold on to a closed desktop.
+        OttoMixer.detach(this)
+        OttoRec.detach(this)
+        OttoMapper.stop()
+        OttoPlayer.release()
+        ottoEditor = null
+        ottoMouseWindow = null
+        recordedWindow = null
         layer.clear()
         appRepository.shutdown()
         host.log("Plasma v2 compositor stopped display=$displayId")
@@ -4187,7 +4195,12 @@ internal abstract class CompositedWindowShell(
     override val controls: PlasmaSystemControls get() = systemControls
     override fun shell(command: String, seconds: Int): String? = host.privilegedCommand(
         "sh", "-c", "timeout $seconds sh -c \"\$0\" 2>&1 | head -c 100000; true", command)
-    override fun background(work: () -> Unit) = systemExecutor.execute { runCatching(work).onFailure { host.log("Book: ${it.message}") } }
+    override fun background(work: () -> Unit) {
+        // A late caller (a timer that outlived the desktop) must not crash the app.
+        runCatching {
+            systemExecutor.execute { runCatching(work).onFailure { host.log("Book: ${it.message}") } }
+        }
+    }
     override fun closePanel() = dismissPopup()
     override fun settings(): PlasmaSettings = settings
     /** One of Book's own windows is open and takes the keyboard. */

@@ -135,15 +135,34 @@ internal object OttoTasks {
     private fun appInfo(context: Context, pkg: String): ApplicationInfo? =
         runCatching { context.packageManager.getApplicationInfo(pkg, 0) }.getOrNull()
 
-    /** Only apps the person installed, never what the desktop depends on. */
-    private fun safeToStop(context: Context, pkg: String): Boolean {
-        val info = appInfo(context, pkg) ?: return false
-        if (info.flags and ApplicationInfo.FLAG_SYSTEM != 0) return false
+    private const val PROTECTED = 0
+    private const val OPTIONAL = 1
+    private const val INSTALLED = 2
+
+    // What the phone needs to stay usable: never offered, whatever else matches.
+    private val critical = Regex("^(android$|com\\.android\\.(systemui|settings|phone|shell|bluetooth|nfc|se|wifi|vending|" +
+        "providers|server|keychain|location|permissioncontroller|packageinstaller|networkstack|inputdevices|externalstorage)" +
+        "|com\\.google\\.android\\.(gms|gsf|webview|permissioncontroller|packageinstaller|networkstack|providers|telephony|" +
+        "ext\\.services|documentsui)|com\\.qualcomm|com\\.mediatek|moe\\.shizuku|roro\\.stellar)(\\.|$)")
+    // Preinstalled extras that run in the background.
+    private val extras = setOf("com.google.android.apps.wellbeing", "com.google.android.googlequicksearchbox",
+        "com.google.android.as", "com.miui.analytics", "com.miui.msa.global", "com.miui.daemon",
+        "com.samsung.android.bixby.agent", "com.facebook.appmanager", "com.facebook.services", "com.facebook.system")
+
+    private fun homePackage(context: Context) = context.packageManager.resolveActivity(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName
+
+    /** How far the task manager may go with a package. */
+    private fun level(context: Context, pkg: String): Int {
+        val info = appInfo(context, pkg) ?: return PROTECTED
         val keyboard = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
             .orEmpty().substringBefore('/')
-        val home = context.packageManager.resolveActivity(
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)?.activityInfo?.packageName
-        return pkg != context.packageName && pkg != keyboard && pkg != home
+        if (pkg == context.packageName || pkg == keyboard || critical.containsMatchIn(pkg)) return PROTECTED
+        if (pkg == homePackage(context)) return OPTIONAL
+        if (info.flags and ApplicationInfo.FLAG_SYSTEM == 0) return INSTALLED
+        // A system app with its own icon, or a known extra, is not what keeps Android running.
+        val visible = context.packageManager.getLaunchIntentForPackage(pkg) != null
+        return if (visible || pkg in extras) OPTIONAL else PROTECTED
     }
 
     private fun processes(host: BookHost): List<OttoProcess>? {
@@ -194,13 +213,16 @@ internal object OttoTasks {
         var selected by remember { mutableStateOf<Int?>(null) }
         var byCpu by remember { mutableStateOf(false) }
         var message by remember { mutableStateOf("") }
+        var confirm by remember { mutableStateOf("") }
+        // Asking the package manager for every row on every refresh costs CPU.
+        val labels = remember { HashMap<String, String?>() }
         LaunchedEffect(Unit) {
             while (true) {
                 val result = withContext(Dispatchers.IO) { processes(host) to device(context, host) }
                 if (result.first == null) message = "No ADB access." else list = result.first!!
                 info = result.second
                 off = disabled(context)
-                delay(4_000L)
+                delay(5_000L)
             }
         }
         fun act(command: String) {
@@ -232,36 +254,55 @@ internal object OttoTasks {
             }
             items(sorted, key = { it.pid }) { process ->
                 val pkg = process.name.substringBefore(':')
-                val app = appInfo(context, pkg)
+                val label = labels.getOrPut(pkg) {
+                    appInfo(context, pkg)?.let { context.packageManager.getApplicationLabel(it).toString() }
+                }
                 Column(Modifier.fillMaxWidth().clickable { selected = if (selected == process.pid) null else process.pid }
                     .padding(vertical = 6.dp)) {
                     Row {
-                        Text(app?.let { context.packageManager.getApplicationLabel(it).toString() } ?: process.name,
+                        Text(label ?: process.name,
                             color = colors.onSurface, maxLines = 1, modifier = Modifier.weight(1f))
                         Text("%d MB · %.1f %%".format(process.ramKb / 1024, process.cpu), color = colors.onSurfaceVariant)
                     }
                     if (selected == process.pid) {
                         Text("${process.name} · PID ${process.pid} · ${process.user}", color = colors.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall)
+                        val level = level(context, pkg)
+                        val isHome = pkg == homePackage(context)
+                        /** System extras need a second tap. */
+                        fun guarded(key: String, action: () -> Unit) {
+                            if (level == INSTALLED || confirm == key) { confirm = ""; action() }
+                            else {
+                                confirm = key
+                                message = if (isHome) "This is your launcher: the home screen may stop responding until you " +
+                                    "unfreeze it or restart the phone. Tap again to continue."
+                                else "System app: something on the phone may stop working. Tap again to continue."
+                            }
+                        }
+                        if (level == OPTIONAL) Text(if (isHome) "Launcher · optional" else "System app · optional",
+                            color = colors.error, style = MaterialTheme.typography.bodySmall)
                         Row {
-                            if (safeToStop(context, pkg)) {
-                                TextButton(onClick = { act("am force-stop $pkg") }) { Text("Kill") }
+                            if (level != PROTECTED) {
+                                TextButton(onClick = { guarded("kill$pkg") { act("am force-stop $pkg") } }) { Text("Kill") }
                                 val cold = process.name in frozen
                                 TextButton(onClick = {
                                     if (cold) { frozen.remove(process.name); act("am unfreeze --sticky ${process.name}") }
-                                    else { frozen.add(process.name); act("am freeze --sticky ${process.name}") }
+                                    else guarded("freeze${process.name}") {
+                                        frozen.add(process.name); act("am freeze --sticky ${process.name}")
+                                    }
                                 }) { Text(if (cold) "Unfreeze" else "Freeze") }
-                            } else Text("Protected (system app or needed by the desktop)", color = colors.onSurfaceVariant)
+                            } else Text("Protected (needed by the phone or the desktop)", color = colors.onSurfaceVariant)
                         }
-                        if (safeToStop(context, pkg)) Row {
+                        // Never disable the launcher: there would be no home screen left.
+                        if (level != PROTECTED && !isHome) Row {
                             Text("Disable:", color = colors.onSurface, modifier = Modifier.padding(top = 12.dp))
                             listOf("15 min" to 15L, "1 h" to 60L, "8 h" to 480L).forEach { (label, minutes) ->
-                                TextButton(onClick = {
+                                TextButton(onClick = { guarded("off$pkg$minutes") {
                                     // Recorded first, so it is re-enabled even if the reply is lost.
                                     context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
                                         .putLong(pkg, System.currentTimeMillis() + minutes * 60_000).apply()
                                     act("pm disable-user --user 0 $pkg")
-                                }) { Text(label) }
+                                } }) { Text(label) }
                             }
                         }
                     }

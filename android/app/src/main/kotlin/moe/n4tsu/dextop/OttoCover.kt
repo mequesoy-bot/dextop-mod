@@ -68,5 +68,6 @@ internal object OttoCover {
         cover = null
         manager = null
         leaving = false
+        OttoIntro.free()
     }
 }

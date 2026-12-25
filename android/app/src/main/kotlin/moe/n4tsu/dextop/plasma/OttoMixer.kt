@@ -28,6 +28,8 @@ internal object OttoMixer {
     private const val PREFIX = "ottodex_volume_"
     private val handler = Handler(Looper.getMainLooper())
     private var looping = false
+    // The desktop can be restarted; the loop always talks to the newest one.
+    private var current: BookHost? = null
 
     private fun prefs(context: Context) = context.getSharedPreferences("dextop_book", Context.MODE_PRIVATE)
     fun enabled(context: Context) = prefs(context).getBoolean(ENABLED, true)
@@ -40,29 +42,58 @@ internal object OttoMixer {
         runCatching { context.packageManager.getApplicationInfo(pkg, 0).uid }.getOrNull()?.let { it to percent / 100f }
     }.toMap()
 
-    /** Keeps the volumes on players that appear later. Call whenever the setting may be on. */
+    private var app: Context? = null
+    private val tick = object : Runnable {
+        override fun run() {
+            val context = app
+            val desktop = current
+            // Only apps below full volume need watching; with none, the loop ends.
+            val volumes = if (context != null && enabled(context)) saved(context).filterValues { it < 100 } else emptyMap()
+            if (context == null || desktop == null || volumes.isEmpty()) { looping = false; return }
+            val levels = byUid(context, volumes)
+            desktop.background { desktop.applyVolumes(levels) }
+            handler.postDelayed(this, 1_000L)
+        }
+    }
+
+    /** Keeps the volumes on players that appear later. Call whenever there may be work. */
     fun ensure(context: Context, host: BookHost) {
+        current = host
+        app = context.applicationContext
         if (looping || !enabled(context)) return
         looping = true
-        val app = context.applicationContext
-        handler.post(object : Runnable {
-            override fun run() {
-                if (!enabled(app)) { looping = false; return }
-                val volumes = byUid(app, saved(app))
-                if (volumes.isNotEmpty()) host.background { host.applyVolumes(volumes) }
-                handler.postDelayed(this, 1_000L)
-            }
-        })
+        handler.post(tick)
+    }
+
+    /** The desktop closed: stop and let it be freed. */
+    fun detach(host: BookHost) {
+        if (current !== host) return
+        handler.removeCallbacks(tick)
+        looping = false
+        current = null
     }
 
     fun setEnabled(context: Context, host: BookHost, on: Boolean) {
         prefs(context).edit().putBoolean(ENABLED, on).apply()
-        if (on) ensure(context, host)
+        if (on) {
+            val muted = saved(context).filterValues { it == 0 }.keys
+            host.background { muted.forEach { systemMute(host, it, true) } }
+            ensure(context, host)
+        }
         else {
             // Back to full volume; the chosen levels stay saved for next time.
-            val full = byUid(context, saved(context)).mapValues { 1f }
-            host.background { host.applyVolumes(full) }
+            val levels = saved(context)
+            val full = byUid(context, levels).mapValues { 1f }
+            host.background {
+                levels.keys.forEach { systemMute(host, it, false) }
+                host.applyVolumes(full)
+            }
         }
+    }
+
+    /** Android's own mute also silences games with native audio, which ignore player volume. */
+    private fun systemMute(host: BookHost, pkg: String, muted: Boolean) {
+        host.shell("appops set $pkg PLAY_AUDIO ${if (muted) "ignore" else "allow"}")
     }
 
     @Composable
@@ -76,10 +107,13 @@ internal object OttoMixer {
             }.getOrNull() ?: pkg)
         }).distinctBy { it.first }
         fun set(pkg: String, percent: Int) {
+            val muteChanged = (volumes[pkg] == 0) != (percent == 0)
             volumes = volumes + (pkg to percent)
             prefs(context).edit().putInt(PREFIX + pkg, percent).apply()
+            ensure(context, host)
             val level = byUid(context, mapOf(pkg to percent))
             host.background {
+                if (muteChanged) systemMute(host, pkg, percent == 0)
                 val done = host.applyVolumes(level)
                 handler.post { working = done }
             }

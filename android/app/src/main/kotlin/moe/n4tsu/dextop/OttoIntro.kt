@@ -43,6 +43,9 @@ internal class OttoIntro(context: Context) : View(context) {
         /** Forget the clock, so the next opening plays from the start. */
         fun rewind() { began = 0L }
 
+        /** The frames are only needed while the cover is on screen. */
+        fun free() { cached = null }
+
         /** How much of the animation is still to be seen. */
         fun remaining(): Long {
             val length = cached?.lastOrNull()?.at ?: return 0L

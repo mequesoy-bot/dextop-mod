@@ -89,8 +89,12 @@ internal object OttoRec {
         recording = false
         starting = false
         host?.recordingFullScreen(false)
+        host = null
         Toast.makeText(context.applicationContext, message, Toast.LENGTH_LONG).show()
     }
+
+    /** A recording goes on without the desktop; the closed desktop must not be kept. */
+    fun detach(closed: BookHost) { if (host === closed) host = null }
 
     fun started() { recording = true; starting = false }
 
