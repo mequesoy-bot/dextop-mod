@@ -208,7 +208,7 @@ dependencies {
     // USB serial adapters for Linux (CDC-ACM, FTDI, CP210x, CH34x, PL2303) without a kernel driver.
     implementation("com.github.mik3y:usb-serial-for-android:3.8.1")
     testImplementation(kotlin("test"))
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20261213")
 }
 
 tasks.configureEach {
