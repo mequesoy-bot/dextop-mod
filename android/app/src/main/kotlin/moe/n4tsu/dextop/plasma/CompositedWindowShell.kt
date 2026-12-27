@@ -89,10 +89,10 @@ internal abstract class CompositedWindowShell(
         private val BOOK_DECELERATE = android.view.animation.PathInterpolator(.05f, .7f, .1f, 1f)
         private val BOOK_ACCELERATE = android.view.animation.PathInterpolator(.3f, 0f, .8f, .15f)
         private const val PREFS = "dextop_plasma"
-        private const val POLL_INTERVAL_MS = 500L
+        private const val POLL_INTERVAL_MS = 700L
         /** A minimized window's scale at its taskbar icon. */
         private const val MINIMIZED_SCALE = .08f
-        private const val IDLE_POLL_INTERVAL_MS = 1_500L
+        private const val IDLE_POLL_INTERVAL_MS = 2_500L
         /** Unchanged polls (3 s at the full rate) before slowing down. */
         private const val QUIET_POLLS = 6
         private const val EMPTY_CLOSE_MS = 900L
@@ -2548,7 +2548,8 @@ internal abstract class CompositedWindowShell(
         override fun run() {
             if (!running) return
             pollLinuxPointerCapture()
-            handler.postDelayed(this, 100)
+            // Ten checks a second are only needed while a Linux window can grab the mouse.
+            handler.postDelayed(this, if (windows.any { it.linuxContainer != null }) 100L else 1_000L)
         }
     }
     private var capturePollBusy = false
@@ -4913,6 +4914,17 @@ internal abstract class CompositedWindowShell(
             }
         }
 
+        /** The wallpaper no larger than what covers this view; phone wallpapers often are much larger. */
+        private fun fitted(source: Bitmap): Bitmap {
+            if (width <= 0 || height <= 0) return source
+            val scale = maxOf(width / source.width.toFloat(), height / source.height.toFloat())
+            if (scale >= 1f) return source
+            val small = Bitmap.createScaledBitmap(source, (source.width * scale).roundToInt().coerceAtLeast(1),
+                (source.height * scale).roundToInt().coerceAtLeast(1), true)
+            if (small !== source) source.recycle()
+            return small
+        }
+
         /** [source] scaled to cover [w]×[h], cut to it around the centre. */
         private fun centerCrop(source: Bitmap, w: Int, h: Int): Bitmap {
             val scale = maxOf(w / source.width.toFloat(), h / source.height.toFloat())
@@ -4933,7 +4945,7 @@ internal abstract class CompositedWindowShell(
                 // which is null while the view is detached (e.g. while Plasma restarts).
                 this@CompositedWindowShell.handler.post {
                     if (!running || !systemLoading || settings.wallpaper != "system") { bitmap?.recycle(); return@post }
-                    system = bitmap
+                    system = bitmap?.let(::fitted)
                     invalidate()
                 }
             }
@@ -4967,6 +4979,9 @@ internal abstract class CompositedWindowShell(
         override fun onDraw(canvas: Canvas) {
             val screens = outputs.ifEmpty { listOf(Rect(0, 0, width, height)) }
             canvas.drawColor(if (settings.wallpaper == "system") 0xFF101418.toInt() else 0xFF000000.toInt())
+            // Rotating or changing resolution left a full-screen picture behind for every old size.
+            val sizes = screens.map { (it.width().coerceAtLeast(1).toLong() shl 32) or it.height().coerceAtLeast(1).toLong() }
+            bitmaps.keys.retainAll(sizes.toSet())
             screens.forEach { output ->
                 val picture = picture(output.width().coerceAtLeast(1), output.height().coerceAtLeast(1)) ?: return@forEach
                 canvas.drawBitmap(picture, output.left.toFloat(), output.top.toFloat(), null)

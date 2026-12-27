@@ -2,6 +2,7 @@
 
 package moe.n4tsu.dextop.plasma
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import android.appwidget.AppWidgetProviderInfo
@@ -416,7 +417,7 @@ internal class BookUi(
                     dnd = silent
                 }
             }
-            handler.postDelayed(this, 4_000L)
+            handler.postDelayed(this, 6_000L)
         }
     }
 
@@ -1813,11 +1814,15 @@ internal class BookUi(
         // Maximizing blends the frame into the work area; dragging moves the frame directly.
         val toMax by animateFloatAsState(if (window.maximized) 1f else 0f,
             spring(dampingRatio = .9f, stiffness = Spring.StiffnessMediumLow), label = "maximize")
-        val shown by animateFloatAsState(if (window.minimized) 0f else 1f,
+        val shownState = animateFloatAsState(if (window.minimized) 0f else 1f,
             spring(dampingRatio = .9f, stiffness = Spring.StiffnessMedium), label = "minimize")
         val appear = remember { Animatable(0f) }
         LaunchedEffect(Unit) { appear.animateTo(1f, spring(dampingRatio = .85f, stiffness = Spring.StiffnessMediumLow)) }
-        if (shown <= .01f && window.minimized) return
+        // Animation values are read in layout and drawing only, so a frame never rebuilds the window.
+        val gone by remember(window) { androidx.compose.runtime.derivedStateOf { shownState.value <= .01f && window.minimized } }
+        // The content is built once the opening animation is over, not in the middle of it.
+        val ready by remember { androidx.compose.runtime.derivedStateOf { appear.value > .9f } }
+        if (gone) return
         val f = window.frame
         fun lerp(a: Int, b: Int) = (a + (b - a) * toMax).roundToInt()
         val left = lerp(f.left, work.left)
@@ -1834,11 +1839,18 @@ internal class BookUi(
         val centerY = top + height / 2f
         val targetX = icon?.let { it.centerX() - origin[0] } ?: centerX
         val targetY = icon?.let { it.centerY() - origin[1] } ?: area.bottom.toFloat()
-        val away = 1f - shown
         Box(
-            Modifier.offset { IntOffset((left + away * (targetX - centerX)).roundToInt(), (top + away * (targetY - centerY)).roundToInt()) }
+            Modifier.offset {
+                val away = 1f - shownState.value
+                IntOffset((left + away * (targetX - centerX)).roundToInt(), (top + away * (targetY - centerY)).roundToInt())
+            }
                 .size(with(px) { width.toDp() }, with(px) { height.toDp() })
-                .scale((.94f + .06f * appear.value) * (.08f + .92f * shown)).alpha(appear.value * shown),
+                .graphicsLayer {
+                    val scale = (.94f + .06f * appear.value) * (.08f + .92f * shownState.value)
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = (appear.value * shownState.value).coerceIn(0f, 1f)
+                },
         ) {
             Surface(
                 Modifier.fillMaxSize().blockPointer()
@@ -1889,7 +1901,7 @@ internal class BookUi(
                         BookIconButton("close", { closeWindow(window) }, size = 32.dp, tint = colors.onSurfaceVariant)
                     }
                     Box(Modifier.fillMaxSize()) {
-                        when (window.kind) {
+                        if (ready) when (window.kind) {
                             "settings" -> settingsContent.Content()
                             "terminal" -> OttoTerminal.Content(host)
                             "tasks" -> OttoTasks.Content(context, host)
