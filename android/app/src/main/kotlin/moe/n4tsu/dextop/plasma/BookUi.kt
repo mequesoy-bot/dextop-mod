@@ -2,6 +2,7 @@
 
 package moe.n4tsu.dextop.plasma
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -914,11 +915,11 @@ internal class BookUi(
     private fun LauncherButton() {
         val colors = MaterialTheme.colorScheme
         val shape = if (launcherOpen) MaterialShapes.Cookie9Sided.toShape() else CircleShape
-        val scale by animateFloatAsState(if (launcherOpen) 1.08f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "launcher")
+        val scale = animateFloatAsState(if (launcherOpen) 1.08f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "launcher")
         var anchor = RectF()
         var hovered by remember { mutableStateOf(false) }
         Box(
-            Modifier.size(44.dp).scale(scale).clip(shape)
+            Modifier.size(44.dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }.clip(shape)
                 .background(if (launcherOpen) colors.primary else if (hovered) colors.onSurface.copy(alpha = .1f) else Color.Transparent)
                 .onScreen { anchor = it; launcherRect = it }
                 .pointerButtons(onHover = { hovered = it })
@@ -942,12 +943,12 @@ internal class BookUi(
         var anchor by remember { mutableStateOf(RectF()) }
         val current by androidx.compose.runtime.rememberUpdatedState(entry)
         var hovered by remember { mutableStateOf(false) }
-        val indicator by animateDpAsState(when {
+        val indicator = animateDpAsState(when {
             entry.active -> 16.dp
             running -> 6.dp
             else -> 0.dp
         }, MaterialTheme.motionScheme.fastSpatialSpec(), label = "indicator")
-        val lift by animateFloatAsState(if (hovered) 1.08f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "lift")
+        val lift = animateFloatAsState(if (hovered) 1.08f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "lift")
         Column(Modifier.padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
                 Modifier.size(44.dp).clip(RoundedCornerShape(14.dp))
@@ -973,9 +974,16 @@ internal class BookUi(
                         onClick = { hideTooltip(); panel.onTaskHover(null, null); panel.onTaskClicked(entry, anchor) },
                     ),
                 contentAlignment = Alignment.Center,
-            ) { DrawableIcon(entry.icon, 34.dp, if (running || entry.pinned) 255 else 160, Modifier.scale(lift)) }
-            Box(Modifier.padding(top = 2.dp).height(3.dp).width(indicator).clip(CircleShape)
-                .background(if (entry.active) colors.primary else colors.onSurfaceVariant))
+            ) { DrawableIcon(entry.icon, 34.dp, if (running || entry.pinned) 255 else 160,
+                Modifier.graphicsLayer { scaleX = lift.value; scaleY = lift.value }) }
+            val mark = if (entry.active) colors.primary else colors.onSurfaceVariant
+            Box(Modifier.padding(top = 2.dp).height(3.dp).width(16.dp).drawBehind {
+                val length = indicator.value.toPx().coerceIn(0f, size.width)
+                if (length > 0f) drawRoundRect(mark,
+                    topLeft = androidx.compose.ui.geometry.Offset((size.width - length) / 2, 0f),
+                    size = androidx.compose.ui.geometry.Size(length, size.height),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+            })
         }
     }
     // endregion
@@ -997,7 +1005,7 @@ internal class BookUi(
         }
         val d = drag
         val away = d != null && !launcherBounds.contains(d.x, d.y)
-        val fade by animateFloatAsState(if (away) 0f else 1f, label = "launcher-fade")
+        val fade = animateFloatAsState(if (away) 0f else 1f, label = "launcher-fade")
         // The popup spans the screen; the launcher sits centred in it, expanded or not.
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         val availableWidth = (maxWidth - PANEL_SHADOW * 2).coerceAtLeast(0.dp)
@@ -1005,7 +1013,7 @@ internal class BookUi(
             else minOf(470.dp, availableWidth * .82f)
         val launcherWidth by animateDpAsState(targetWidth,
             MaterialTheme.motionScheme.defaultSpatialSpec(), label = "launcher-width")
-        Box(Modifier.padding(PANEL_SHADOW).alpha(fade)) {
+        Box(Modifier.padding(PANEL_SHADOW).graphicsLayer { alpha = fade.value.coerceIn(0f, 1f) }) {
             Surface(
                 onClick = {},
                 modifier = Modifier.width(launcherWidth).height(launcherHeightDp.dp - PANEL_SHADOW * 2)
@@ -1533,7 +1541,7 @@ internal class BookUi(
         val lift = remember { Animatable(1f) }
         LaunchedEffect(Unit) { lift.animateTo(1.08f, spring(dampingRatio = .55f, stiffness = Spring.StiffnessMedium)) }
         val topLeft = IntOffset((d.x - d.grab.x).roundToInt(), (d.y - d.grab.y).roundToInt())
-        Box(Modifier.offset { topLeft }.scale(lift.value)) {
+        Box(Modifier.offset { topLeft }.graphicsLayer { scaleX = lift.value; scaleY = lift.value }) {
             when (val item = d.item) {
                 is BookDragItem.App, is BookDragItem.Shortcut -> {
                     val app = (item as? BookDragItem.App)?.app ?: (item as BookDragItem.Shortcut).app
