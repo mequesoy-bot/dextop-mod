@@ -9,7 +9,6 @@ import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
 import android.provider.Settings
-import android.util.Base64
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,14 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,76 +30,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
-
-/** ADB shell: commands run with Dextop's own privileged access. */
-internal object OttoTerminal {
-    private val lines = mutableStateListOf<String>()
-    private var directory by mutableStateOf("/sdcard")
-    private var running by mutableStateOf(false)
-
-    @Composable
-    fun Content(host: BookHost) {
-        val colors = MaterialTheme.colorScheme
-        val scope = rememberCoroutineScope()
-        val list = rememberLazyListState()
-        var input by remember { mutableStateOf("") }
-        var last by remember { mutableStateOf("") }
-        fun run() {
-            val command = input.trim()
-            if (command.isEmpty() || running) return
-            input = ""
-            last = command
-            if (command == "clear") { lines.clear(); return }
-            running = true
-            lines.add("$directory $ $command")
-            val from = directory
-            scope.launch {
-                // The working directory is carried from one command to the next.
-                val script = "cd '" + from.replace("'", "'\\''") + "' 2>/dev/null || cd /\n" +
-                    command + "\nprintf '\\n__OTTO_PWD__%s' \"\$PWD\""
-                val output = withContext(Dispatchers.IO) { host.shell(script) }
-                if (output == null) lines.add("No ADB access, or the command did not answer.")
-                else {
-                    if (output.contains("__OTTO_PWD__")) directory = output.substringAfterLast("__OTTO_PWD__").trim()
-                    val text = output.substringBeforeLast("__OTTO_PWD__").trimEnd()
-                    if (text.isNotEmpty()) lines.addAll(text.lines())
-                }
-                while (lines.size > 1000) lines.removeAt(0)
-                running = false
-            }
-        }
-        LaunchedEffect(lines.size) { if (lines.isNotEmpty()) list.scrollToItem(lines.size - 1) }
-        Column(Modifier.fillMaxSize().padding(12.dp)) {
-            SelectionContainer(Modifier.weight(1f).fillMaxWidth()) {
-                LazyColumn(state = list) {
-                    items(lines.size) { index ->
-                        Text(lines[index], fontFamily = FontFamily.Monospace, color = colors.onSurface,
-                            style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-            Row {
-                TextButton(onClick = { input = last }) { Text("↑") }
-                TextButton(onClick = { lines.clear() }) { Text("Clear") }
-                Text(if (running) "Running… (30 s at most)" else directory, color = colors.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 12.dp))
-            }
-            TextField(input, { input = it }, Modifier.fillMaxWidth(), singleLine = true,
-                placeholder = { Text("Command (without “adb shell”)") },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                keyboardActions = KeyboardActions(onGo = { run() }))
-        }
-    }
-}
 
 private class OttoProcess(val pid: Int, val user: String, val ramKb: Long, val name: String, val cpu: Float)
 
@@ -309,73 +238,5 @@ internal object OttoTasks {
                 }
             }
         }
-    }
-}
-
-/** Saves Dextop's preferences to Downloads, where uninstalling does not remove them. */
-internal object OttoBackup {
-    private const val PATH = "/sdcard/Download/ottodex-config.json"
-    private val files = listOf("FlutterSharedPreferences", "dextop_book", "dextop_auto_ui",
-        "dextop_display_environment", "dextop_input_routing", "dextop_linux_controllers", "dextop_topology_layout")
-    // Setup state, permissions, pairing and widget ids belong to one installation.
-    private val skipped = Regex("(?i)setup|onboard|permission|session|recover|pairing|token|secret|password|grid_widgets")
-
-    fun export(context: Context, host: BookHost): String {
-        val root = JSONObject()
-        files.forEach { file ->
-            val entries = JSONObject()
-            context.getSharedPreferences(file, Context.MODE_PRIVATE).all.forEach { (key, value) ->
-                if (skipped.containsMatchIn(key)) return@forEach
-                val type = when (value) {
-                    is String -> "s"; is Boolean -> "b"; is Int -> "i"; is Long -> "l"; is Float -> "f"; is Set<*> -> "a"
-                    else -> return@forEach
-                }
-                entries.put(key, JSONArray().put(type).put(if (value is Set<*>) JSONArray(value.toList()) else value))
-            }
-            root.put(file, entries)
-        }
-        // Written in pieces: one command argument has a size limit.
-        val encoded = Base64.encodeToString(root.toString().toByteArray(), Base64.NO_WRAP)
-        if (host.shell(": > $PATH.b64") == null) return "No ADB access."
-        encoded.chunked(40_000).forEach { piece ->
-            if (host.shell("printf %s '$piece' >> $PATH.b64") == null) return "Could not save."
-        }
-        val result = host.shell("base64 -d $PATH.b64 > $PATH && rm $PATH.b64 && echo OK")
-        return if (result?.contains("OK") == true) "Saved to Download/ottodex-config.json" else "Could not save."
-    }
-
-    fun import(context: Context, host: BookHost): String {
-        val size = host.shell("wc -c < $PATH")?.trim()?.toIntOrNull() ?: return "Download/ottodex-config.json was not found"
-        if (size > 2_000_000) return "The file is too large."
-        // Read in pieces: each reply is limited in size.
-        val bytes = java.io.ByteArrayOutputStream()
-        var block = 0
-        while (block * 48_000 < size) {
-            val piece = host.shell("dd if=$PATH bs=48000 skip=$block count=1 2>/dev/null | base64") ?: return "Could not read it."
-            bytes.write(Base64.decode(piece, Base64.DEFAULT))
-            block++
-        }
-        val root = runCatching { JSONObject(bytes.toString("UTF-8")) }.getOrNull() ?: return "The file is damaged."
-        files.forEach { file ->
-            val entries = root.optJSONObject(file) ?: return@forEach
-            val editor = context.getSharedPreferences(file, Context.MODE_PRIVATE).edit()
-            entries.keys().forEach { key ->
-                if (!skipped.containsMatchIn(key)) runCatching {
-                    val pair = entries.getJSONArray(key)
-                    when (pair.getString(0)) {
-                        "s" -> editor.putString(key, pair.getString(1))
-                        "b" -> editor.putBoolean(key, pair.getBoolean(1))
-                        "i" -> editor.putInt(key, pair.getInt(1))
-                        "l" -> editor.putLong(key, pair.getLong(1))
-                        "f" -> editor.putFloat(key, pair.getDouble(1).toFloat())
-                        "a" -> pair.getJSONArray(1).let { array ->
-                            editor.putStringSet(key, (0 until array.length()).map { array.getString(it) }.toSet())
-                        }
-                    }
-                }
-            }
-            editor.apply()
-        }
-        return "Imported. Close OttoDex completely and open it again."
     }
 }
