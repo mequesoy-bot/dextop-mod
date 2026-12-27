@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /** OttoDex: options added on top of Dextop. */
@@ -94,6 +95,17 @@ internal object OttoDex {
         else -> KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").replace('_', ' ')
     }
 
+    private class Switch(val key: String, val default: Boolean, val title: String, val summary: String, val symbol: String)
+
+    private val switches = listOf(
+        Switch(WINDOWS_BAR, true, "Windows-style taskbar", "A single bar at the bottom", "dock_to_bottom"),
+        Switch("ottodex_preview", true, "Window previews", "Rest the mouse on a running app", "dock_to_bottom"),
+        Switch(OttoMixer.ENABLED, true, "Volume per app", "Mixer in the Tools panel", "settings"),
+        Switch(OttoSound.ENABLED, false, "App sounds", "Each app opens with its own chime", "settings"),
+    )
+
+    private fun readFlags(context: Context) = switches.associate { it.key to BookStore.flag(context, it.key, it.default) }
+
     @Composable
     fun Page(context: Context, host: BookHost, changed: () -> Unit) {
         var backup by remember { mutableStateOf("") }
@@ -101,10 +113,7 @@ internal object OttoDex {
         var map by remember { mutableStateOf(remaps(context)) }
         var waiting by remember { mutableStateOf(false) }
         var from by remember { mutableStateOf<Int?>(null) }
-        var bar by remember { mutableStateOf(BookStore.flag(context, WINDOWS_BAR, true)) }
-        var previews by remember { mutableStateOf(BookStore.flag(context, "ottodex_preview", true)) }
-        var mixer by remember { mutableStateOf(OttoMixer.enabled(context)) }
-        var sounds by remember { mutableStateOf(BookStore.flag(context, OttoSound.ENABLED, false)) }
+        var flags by remember { mutableStateOf(readFlags(context)) }
         DisposableEffect(Unit) { onDispose { capture = null } }
         fun finish(to: Int) {
             val key = from ?: return
@@ -114,24 +123,18 @@ internal object OttoDex {
             save(context, map)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BookGroup(null, listOf({ shape ->
-                BookSwitchItem("Windows-style taskbar", bar, {
-                    bar = it; BookStore.setFlag(context, WINDOWS_BAR, it); changed()
-                }, shape, summary = "A single bar at the bottom", symbol = "dock_to_bottom")
-            }, { shape ->
-                BookSwitchItem("Window previews", previews, {
-                    previews = it; BookStore.setFlag(context, "ottodex_preview", it)
-                }, shape, summary = "Rest the mouse on a running app", symbol = "dock_to_bottom")
-            }, { shape ->
-                BookSwitchItem("Volume per app", mixer, {
-                    mixer = it; OttoMixer.setEnabled(context, host, it)
-                }, shape, summary = "Mixer in the Tools panel", symbol = "settings")
-            }, { shape ->
-                BookSwitchItem("App sounds", sounds, {
-                    sounds = it; BookStore.setFlag(context, OttoSound.ENABLED, it)
-                }, shape, summary = "Each app opens with its own chime", symbol = "settings")
-            }))
-            if (sounds) host.openApps().forEach { (pkg, label) ->
+            BookGroup(null, switches.map<Switch, @Composable (Shape) -> Unit> { option ->
+                { shape ->
+                    BookSwitchItem(option.title, flags[option.key] == true, { on ->
+                        flags = flags + (option.key to on)
+                        // The mixer also has to start or undo its work; the others are only stored.
+                        if (option.key == OttoMixer.ENABLED) OttoMixer.setEnabled(context, host, on)
+                        else BookStore.setFlag(context, option.key, on)
+                        if (option.key == WINDOWS_BAR) changed()
+                    }, shape, summary = option.summary, symbol = option.symbol)
+                }
+            })
+            if (flags[OttoSound.ENABLED] == true) host.openApps().forEach { (pkg, label) ->
                 Row {
                     Text(label, color = colors.onSurface)
                     TextButton(onClick = { OttoSound.play(context, pkg, preview = true) }) { Text("Play") }
@@ -149,10 +152,7 @@ internal object OttoDex {
                     Handler(Looper.getMainLooper()).post {
                         backup = result
                         map = remaps(context)
-                        bar = BookStore.flag(context, WINDOWS_BAR, true)
-                        previews = BookStore.flag(context, "ottodex_preview", true)
-                        mixer = OttoMixer.enabled(context)
-                        sounds = BookStore.flag(context, OttoSound.ENABLED, false)
+                        flags = readFlags(context)
                         OttoMixer.ensure(context, host)
                         changed()
                     }
