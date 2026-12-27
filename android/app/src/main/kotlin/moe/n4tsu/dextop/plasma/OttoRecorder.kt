@@ -61,7 +61,6 @@ internal object OttoRec {
     private var starting = false
     private var host: BookHost? = null
 
-    fun prefs(context: Context) = context.getSharedPreferences("dextop_book", Context.MODE_PRIVATE)
 
     /** [beforeStart] clears the screen of Dextop's own windows for a single-app recording. */
     fun toggle(context: Context, host: BookHost, beforeStart: () -> Unit = {}) {
@@ -69,7 +68,7 @@ internal object OttoRec {
         if (starting) return
         starting = true
         this.host = host
-        if (prefs(context).getBoolean("ottodex_rec_app", false)) { beforeStart(); host.recordingFullScreen(true) }
+        if (ottoPrefs(context).getBoolean("ottodex_rec_app", false)) { beforeStart(); host.recordingFullScreen(true) }
         val pkg = context.packageName
         thread {
             // With ADB access Android grants these without its dialogs.
@@ -101,7 +100,7 @@ internal object OttoRec {
     @Composable
     fun Content(context: Context, host: BookHost, beforeStart: () -> Unit) {
         val colors = MaterialTheme.colorScheme
-        val prefs = prefs(context)
+        val prefs = ottoPrefs(context)
         var height by remember { mutableStateOf(prefs.getInt("ottodex_rec_height", 1080)) }
         var fps by remember { mutableStateOf(prefs.getInt("ottodex_rec_fps", 60)) }
         var mbps by remember { mutableStateOf(prefs.getInt("ottodex_rec_mbps", 20)) }
@@ -192,7 +191,7 @@ class OttoRecordService : Service() {
         @Suppress("DEPRECATION") val data = intent?.getParcelableExtra<Intent>("data")
         if (intent == null || data == null) { stopSelf(); return START_NOT_STICKY }
         try {
-            val prefs = OttoRec.prefs(this)
+            val prefs = ottoPrefs(this)
             val wantsMic = prefs.getBoolean("ottodex_rec_mic", false)
             val wantsInternal = prefs.getBoolean("ottodex_rec_internal", true)
             var type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
@@ -225,7 +224,7 @@ class OttoRecordService : Service() {
     }
 
     private fun record(capture: MediaProjection, internal: Boolean, mic: Boolean) {
-        val prefs = OttoRec.prefs(this)
+        val prefs = ottoPrefs(this)
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(metrics)

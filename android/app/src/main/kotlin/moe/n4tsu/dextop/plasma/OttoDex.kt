@@ -23,9 +23,8 @@ import androidx.compose.ui.unit.dp
 internal object OttoDex {
     const val WINDOWS_BAR = "ottodex_windows_bar"
     private const val REMAPS = "ottodex_remaps"
-    private fun prefs(context: Context) = context.getSharedPreferences("dextop_book", Context.MODE_PRIVATE)
 
-    fun remaps(context: Context): Map<Int, Int> = prefs(context).getString(REMAPS, "").orEmpty().split(',').mapNotNull {
+    fun remaps(context: Context): Map<Int, Int> = ottoPrefs(context).getString(REMAPS, "").orEmpty().split(',').mapNotNull {
         val parts = it.split(':')
         val from = parts.getOrNull(0)?.toIntOrNull()
         val to = parts.getOrNull(1)?.toIntOrNull()
@@ -33,7 +32,7 @@ internal object OttoDex {
     }.toMap()
 
     fun save(context: Context, map: Map<Int, Int>) =
-        prefs(context).edit().putString(REMAPS, map.entries.joinToString(",") { "${it.key}:${it.value}" }).apply()
+        ottoPrefs(context).edit().putString(REMAPS, map.entries.joinToString(",") { "${it.key}:${it.value}" }).apply()
 
     /** Set while the settings page waits for a physical key. */
     @Volatile var capture: ((Int) -> Unit)? = null

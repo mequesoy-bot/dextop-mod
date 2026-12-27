@@ -17,25 +17,24 @@ internal object OttoSound {
     private const val RATE = 44_100
     private var last = 0L
 
-    private fun prefs(context: Context) = context.getSharedPreferences("dextop_book", Context.MODE_PRIVATE)
 
     /** Gives the application the next of its sounds. */
     fun change(context: Context, pkg: String) {
         val key = "ottodex_sound_$pkg"
-        prefs(context).edit().putInt(key, prefs(context).getInt(key, 0) + 1).apply()
+        ottoPrefs(context).edit().putInt(key, ottoPrefs(context).getInt(key, 0) + 1).apply()
         play(context, pkg, preview = true)
     }
 
     fun play(context: Context, pkg: String, preview: Boolean = false) {
         if (!preview) {
-            if (!prefs(context).getBoolean(ENABLED, false)) return
+            if (!ottoPrefs(context).getBoolean(ENABLED, false)) return
             // Several windows restored at once should not all ring.
             val now = SystemClock.uptimeMillis()
             if (now - last < 1_500L) return
             last = now
         }
         runCatching {
-            var seed = (pkg.hashCode() + prefs(context).getInt("ottodex_sound_$pkg", 0) * 7919) and 0x7fffffff
+            var seed = (pkg.hashCode() + ottoPrefs(context).getInt("ottodex_sound_$pkg", 0) * 7919) and 0x7fffffff
             // Three notes of a pentatonic scale, so that any combination sounds pleasant.
             val scale = intArrayOf(0, 2, 4, 7, 9, 12, 14, 16, 19, 21)
             val notes = IntArray(3) { (seed % scale.size).also { seed = seed / scale.size + 31 * it } }

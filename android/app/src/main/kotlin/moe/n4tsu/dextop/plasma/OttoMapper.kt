@@ -46,12 +46,11 @@ internal object OttoMapper {
     private const val STICK = -1
     private val movement = setOf(KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_A, KeyEvent.KEYCODE_S, KeyEvent.KEYCODE_D)
 
-    private fun prefs(context: Context) = context.getSharedPreferences("dextop_book", Context.MODE_PRIVATE)
 
     fun load(context: Context, pkg: String): OttoProfile {
         val profile = OttoProfile()
         runCatching {
-            val root = JSONObject(prefs(context).getString("ottodex_map_$pkg", null) ?: return profile)
+            val root = JSONObject(ottoPrefs(context).getString("ottodex_map_$pkg", null) ?: return profile)
             val keys = root.getJSONObject("keys")
             keys.keys().forEach { code ->
                 val point = keys.getJSONArray(code)
@@ -77,7 +76,7 @@ internal object OttoMapper {
             p?.let { root.put(name, org.json.JSONArray().put(it.x.toDouble()).put(it.y.toDouble())) }
         }
         root.put("sensitivity", profile.sensitivity.toDouble())
-        prefs(context).edit().putString("ottodex_map_$pkg", root.toString()).apply()
+        ottoPrefs(context).edit().putString("ottodex_map_$pkg", root.toString()).apply()
     }
 
     // Fingers currently down: a key code (or the stick) to its slot and place in display pixels.

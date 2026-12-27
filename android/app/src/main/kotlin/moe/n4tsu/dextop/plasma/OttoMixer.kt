@@ -31,10 +31,9 @@ internal object OttoMixer {
     // The desktop can be restarted; the loop always talks to the newest one.
     private var current: BookHost? = null
 
-    private fun prefs(context: Context) = context.getSharedPreferences("dextop_book", Context.MODE_PRIVATE)
-    fun enabled(context: Context) = prefs(context).getBoolean(ENABLED, true)
+    fun enabled(context: Context) = ottoPrefs(context).getBoolean(ENABLED, true)
 
-    private fun saved(context: Context): Map<String, Int> = prefs(context).all.mapNotNull { (key, value) ->
+    private fun saved(context: Context): Map<String, Int> = ottoPrefs(context).all.mapNotNull { (key, value) ->
         if (key.startsWith(PREFIX) && value is Int) key.removePrefix(PREFIX) to value else null
     }.toMap()
 
@@ -74,7 +73,7 @@ internal object OttoMixer {
     }
 
     fun setEnabled(context: Context, host: BookHost, on: Boolean) {
-        prefs(context).edit().putBoolean(ENABLED, on).apply()
+        ottoPrefs(context).edit().putBoolean(ENABLED, on).apply()
         if (on) {
             val muted = saved(context).filterValues { it == 0 }.keys
             host.background { muted.forEach { systemMute(host, it, true) } }
@@ -109,7 +108,7 @@ internal object OttoMixer {
         fun set(pkg: String, percent: Int) {
             val muteChanged = (volumes[pkg] == 0) != (percent == 0)
             volumes = volumes + (pkg to percent)
-            prefs(context).edit().putInt(PREFIX + pkg, percent).apply()
+            ottoPrefs(context).edit().putInt(PREFIX + pkg, percent).apply()
             ensure(context, host)
             val level = byUid(context, mapOf(pkg to percent))
             host.background {
