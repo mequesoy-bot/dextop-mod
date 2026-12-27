@@ -792,8 +792,7 @@ internal abstract class CompositedWindowShell(
         OttoRec.detach(this)
         OttoMapper.stop()
         OttoPlayer.release()
-        ottoEditor = null
-        ottoMouseWindow = null
+        gameInput.detach()
         recordedWindow = null
         layer.clear()
         appRepository.shutdown()
@@ -2574,12 +2573,7 @@ internal abstract class CompositedWindowShell(
     }
 
     override fun captureLost(window: V2Window) {
-        // The system took the mouse back (focus change): leave shooting mode.
-        if (window === ottoMouseWindow && !window.view.content.hasPointerCapture()) {
-            ottoMouseWindow = null
-            window.view.content.setOnCapturedPointerListener(null)
-            OttoMapper.release()
-        }
+        gameInput.captureLost(window)
         val buttons = window.linuxPointer.buttons
         window.linuxPointer.buttons = 0
         window.linuxRelativeMotion.reset()
@@ -4576,119 +4570,33 @@ internal abstract class CompositedWindowShell(
     override fun openApps(): List<Pair<String, String>> =
         windows.filter { it.linuxContainer == null }.map { it.packageName to it.title }.distinctBy { it.first }
 
-    private val audioService by lazy {
-        org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("")
-        host.privilegedService("audio", "android.media.IAudioService")
-    }
+    private val appVolume by lazy { OttoAppVolume { host.privilegedService("audio", "android.media.IAudioService") } }
 
-    /** Asked with privileged identity, Android tells whose each player is and hands over its control. */
-    override fun applyVolumes(volumes: Map<Int, Float>): Boolean = runCatching {
-        val players = audioService.javaClass.getMethod("getActivePlaybackConfigurations")
-            .invoke(audioService) as List<*>
-        players.filterNotNull().forEach { player ->
-            val uid = player.javaClass.getMethod("getClientUid").invoke(player) as Int
-            val level = volumes[uid] ?: return@forEach
-            // A player that has just ended refuses; the others still get theirs.
-            runCatching {
-                val proxy = player.javaClass.getMethod("getPlayerProxy").invoke(player)!!
-                proxy.javaClass.getMethod("setVolume", Float::class.javaPrimitiveType).invoke(proxy, level)
-            }
-        }
-    }.onFailure { Log.w(TAG, "app volume failed", it) }.isSuccess
-
-    private var ottoEditor: OttoEditor? = null
+    override fun applyVolumes(volumes: Map<Int, Float>): Boolean = appVolume.apply(volumes)
 
     private fun mapperWindow() = windows.firstOrNull {
         it.id == activeId && !it.minimized && !it.closing && it.linuxContainer == null && it.displayId >= 0
     }
 
-    override fun mapperTarget(): String? = mapperWindow()?.packageName
-
-    override fun mapperToggle() {
-        val pkg = mapperWindow()?.packageName ?: return
-        ottoMouseOff()
-        if (OttoMapper.active && OttoMapper.activePackage == pkg) OttoMapper.stop() else OttoMapper.start(service, pkg)
-        bookUi?.minimizeAll()
-    }
-
-    override fun mapperEdit() {
-        val window = mapperWindow() ?: return
-        val root = popupLayer.parent as? FrameLayout ?: return
-        if (ottoEditor != null) return
-        ottoMouseOff()
-        OttoMapper.stop()
-        bookUi?.minimizeAll()
-        val pkg = window.packageName
-        val profile = OttoMapper.load(service, pkg)
-        val editor = OttoEditor(root.context, profile) {
-            ottoEditor?.let(root::removeView)
-            ottoEditor = null
-            OttoMapper.save(service, pkg, profile)
-            OttoMapper.start(service, pkg)
-        }
-        // Exactly over the game's picture.
-        val content = IntArray(2).also(window.view.content::getLocationInWindow)
-        val origin = IntArray(2).also(root::getLocationInWindow)
-        root.addView(editor, FrameLayout.LayoutParams(window.view.content.width, window.view.content.height).apply {
-            leftMargin = content[0] - origin[0]
-            topMargin = content[1] - origin[1]
-        })
-        ottoEditor = editor
-    }
-
-    private var ottoMouseWindow: V2Window? = null
-
-    private fun ottoMouseOn(window: V2Window) {
-        val content = window.view.content
-        ottoMouseWindow = window
-        val shellDisplay = displayId
-        runCatching { wmExecutor.execute { bridge.focusDisplay(shellDisplay) } }
-        content.isFocusable = true
-        content.isFocusableInTouchMode = true
-        content.setOnCapturedPointerListener { _, event ->
-            OttoMapper.mouse(event, window.displayWidth, window.displayHeight) { injectAsync(it, window.displayId) }
-            true
-        }
-        // Capture is only granted once our window has the focus.
-        content.postDelayed({
-            if (ottoMouseWindow === window) { content.requestFocus(); content.requestPointerCapture() }
-        }, 150L)
-        Toast.makeText(service, "Shooting mode. F1 or Esc to release the mouse.", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun ottoMouseOff() {
-        val window = ottoMouseWindow ?: return
-        ottoMouseWindow = null
-        window.view.content.setOnCapturedPointerListener(null)
-        window.view.content.releasePointerCapture()
-        OttoMapper.release()
-    }
-
-    private fun ottoMapperKey(event: KeyEvent): Boolean {
-        val down = event.action == KeyEvent.ACTION_DOWN
-        ottoEditor?.let { editor ->
-            if (down && event.repeatCount == 0) {
-                if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) editor.finish() else editor.assign(event.keyCode)
+    /** The key mapper only sees this much of the desktop. */
+    private val gameInput by lazy {
+        OttoGameInput(object : OttoGameInput.Desktop {
+            override val context get() = service
+            override fun gameWindow() = mapperWindow()
+            override fun overlayRoot() = popupLayer.parent as? FrameLayout
+            override val keysBelongElsewhere get() = bookFocus || popup != null
+            override fun focusShell() {
+                val shellDisplay = displayId
+                runCatching { wmExecutor.execute { bridge.focusDisplay(shellDisplay) } }
             }
-            return true
-        }
-        if (!OttoMapper.active) return false
-        val window = mapperWindow()
-        // Shortcuts, Book's windows and other apps keep their keys.
-        if (window == null || window.packageName != OttoMapper.activePackage || bookFocus || popup != null ||
-            event.isMetaPressed || (event.isCtrlPressed && event.isAltPressed)) {
-            OttoMapper.release()
-            if (window == null || window.packageName != OttoMapper.activePackage || bookFocus) ottoMouseOff()
-            return false
-        }
-        val capturing = ottoMouseWindow != null
-        if (event.keyCode == KeyEvent.KEYCODE_F1 && OttoMapper.hasMouseControls ||
-            event.keyCode == KeyEvent.KEYCODE_ESCAPE && capturing) {
-            if (down && event.repeatCount == 0) { if (capturing) ottoMouseOff() else ottoMouseOn(window) }
-            return true
-        }
-        return OttoMapper.key(event, window.displayWidth, window.displayHeight) { injectAsync(it, window.displayId) }
+            override fun inject(event: android.view.MotionEvent, displayId: Int) { injectAsync(event, displayId) }
+            override fun clearOwnWindows() { bookUi?.minimizeAll() }
+        })
     }
+
+    override fun mapperTarget(): String? = mapperWindow()?.packageName
+    override fun mapperToggle() = gameInput.toggle()
+    override fun mapperEdit() = gameInput.edit()
 
     private var recordedWindow: V2Window? = null
 
@@ -4735,7 +4643,7 @@ internal abstract class CompositedWindowShell(
     override fun handleKey(event: KeyEvent): Boolean {
         if (!running) return false
         if (injectedKeys.remove(keySignature(event))) return false
-        if (ottoMapperKey(event)) return true
+        if (gameInput.key(event)) return true
         if (PlasmaVolumeKeys.handle(service, event)) {
             if (event.action == KeyEvent.ACTION_DOWN) onVolumeChanged()
             return true
