@@ -190,7 +190,21 @@ internal abstract class CompositedWindowShell(
     private val adoptedTaskIds = HashSet<Int>()
 
     private lateinit var root: FrameLayout
-    private val wallpaper by lazy { WallpaperView(displayContext) }
+    private val wallpaper by lazy {
+        WallpaperView(displayContext, object : WallpaperView.Desktop {
+            override val choice get() = settings.wallpaper
+            override val book get() = this@CompositedWindowShell.book
+            override val dark get() = palette.dark
+            override val screens: List<Rect> get() = outputs
+            override val running get() = this@CompositedWindowShell.running
+            override val mainHandler get() = handler
+            override fun inBackground(work: () -> Unit) { systemExecutor.execute(work) }
+            override fun log(message: String) { host.log(message) }
+            override fun wallpaperService() = host.privilegedService("wallpaper", "android.app.IWallpaperManager")
+            override fun tapped() { dismissPopup() }
+            override fun menu(rawX: Float, rawY: Float) = showDesktopMenu(rawX, rawY)
+        })
+    }
     private lateinit var dim: View
     private lateinit var windowsLayer: FrameLayout
     private lateinit var snapPreview: SnapPreviewView
@@ -3509,7 +3523,20 @@ internal abstract class CompositedWindowShell(
     @SuppressLint("ClickableViewAccessibility")
     private fun buildOverviewChrome() {
         overviewChrome.removeAllViews()
-        val strip = DesktopStripView(displayContext)
+        val strip = DesktopStripView(displayContext, object : DesktopStripView.Desktop {
+            override val count get() = desktopCount()
+            override val current get() = currentDesktop
+            override val screenWidth get() = this@CompositedWindowShell.width
+            override val screenHeight get() = this@CompositedWindowShell.height
+            override val palette get() = this@CompositedWindowShell.palette
+            override fun windowsOn(index: Int) =
+                windows.filter { !it.minimized && (it.onAllDesktops || it.desktop == index) }.map { it.frame }
+            override fun label(index: Int) = t("nativePlasmaDesktopN").format(index + 1)
+            override fun choose(index: Int) {
+                exitOverview(null)
+                switchDesktop(index)
+            }
+        })
         overviewChrome.addView(strip, FrameLayout.LayoutParams(-1, dp(118)))
         val search = PlasmaSearchField(displayContext, palette, t("nativePlasmaOverviewSearch"))
         overviewSearch = search
@@ -3577,56 +3604,6 @@ internal abstract class CompositedWindowShell(
                 .setDuration(duration).setInterpolator(PlasmaTheme.inOutCubic).start()
         }
         handler.postDelayed({ after?.invoke() }, duration / 2)
-    }
-
-    private inner class DesktopStripView(context: Context) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = PlasmaTheme.sans }
-        private val rects = ArrayList<RectF>()
-
-        override fun onDraw(canvas: Canvas) {
-            rects.clear()
-            val density = resources.displayMetrics.density
-            val h = 72 * density
-            val w = h * this@CompositedWindowShell.width / this@CompositedWindowShell.height
-            val total = desktopCount() * (w + 12 * density) - 12 * density
-            var x = width / 2f - total / 2f
-            for (index in 0 until desktopCount()) {
-                val r = RectF(x, 16 * density, x + w, 16 * density + h)
-                rects += r
-                val current = index == currentDesktop
-                paint.style = Paint.Style.FILL
-                paint.color = if (current) PlasmaTheme.withAlpha(palette.accent, 0x55) else 0x66000000
-                canvas.drawRoundRect(r, 6 * density, 6 * density, paint)
-                val sx = r.width() / this@CompositedWindowShell.width
-                val sy = r.height() / this@CompositedWindowShell.height
-                windows.filter { !it.minimized && (it.onAllDesktops || it.desktop == index) }.forEach { window ->
-                    paint.color = PlasmaTheme.withAlpha(palette.windowBackground, 0xDD)
-                    canvas.drawRect(r.left + window.frame.left * sx, r.top + window.frame.top * sy,
-                        r.left + window.frame.right * sx, r.top + window.frame.bottom * sy, paint)
-                }
-                paint.style = Paint.Style.STROKE
-                paint.strokeWidth = if (current) 2 * density else 1f
-                paint.color = if (current) palette.accent else 0x66FFFFFF
-                canvas.drawRoundRect(r, 6 * density, 6 * density, paint)
-                text.textSize = 11.5f * density
-                text.color = 0xFFFCFCFC.toInt()
-                canvas.drawText(t("nativePlasmaDesktopN").format(index + 1), r.centerX(), r.bottom + 15 * density, text)
-                x += w + 12 * density
-            }
-        }
-
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.actionMasked == MotionEvent.ACTION_UP) {
-                val index = rects.indexOfFirst { it.contains(event.x, event.y) }
-                if (index >= 0) {
-                    exitOverview(null)
-                    switchDesktop(index)
-                }
-            }
-            return true
-        }
     }
     // endregion
 
@@ -4789,131 +4766,6 @@ internal abstract class CompositedWindowShell(
     }
     // endregion
 
-    /** Plasma wallpaper; also the desktop click/right-click target. */
-    private inner class WallpaperView(context: Context) : View(context) {
-        /** One picture per screen size, so each screen of an extended desktop has the whole wallpaper. */
-        private val bitmaps = HashMap<Long, Bitmap>()
-        private val detector = android.view.GestureDetector(context, object : android.view.GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent) = true
-            override fun onSingleTapUp(e: MotionEvent): Boolean { dismissPopup(); return true }
-            override fun onLongPress(e: MotionEvent) = showDesktopMenu(e.rawX, e.rawY)
-        })
-
-        /** Android's own wallpaper for the "system" choice, read through Dextop's shell access. */
-        private var system: Bitmap? = null
-        private var systemLoading = false
-
-        fun refresh() {
-            bitmaps.values.forEach(Bitmap::recycle)
-            bitmaps.clear()
-            system?.recycle()
-            system = null
-            systemLoading = false
-            invalidate()
-        }
-
-        private fun picture(w: Int, h: Int): Bitmap? {
-            if (settings.wallpaper == "system") {
-                val source = system ?: run { loadSystemWallpaper(); return null }
-                return bitmaps.getOrPut((w.toLong() shl 32) or h.toLong()) { centerCrop(source, w, h) }
-            }
-            return bitmaps.getOrPut((w.toLong() shl 32) or h.toLong()) {
-                if (book) BookTheme.wallpaper(w, h, palette.dark) else PlasmaWallpaper.render(w, h)
-            }
-        }
-
-        /** The wallpaper no larger than what covers this view; phone wallpapers often are much larger. */
-        private fun fitted(source: Bitmap): Bitmap {
-            if (width <= 0 || height <= 0) return source
-            val scale = maxOf(width / source.width.toFloat(), height / source.height.toFloat())
-            if (scale >= 1f) return source
-            val small = Bitmap.createScaledBitmap(source, (source.width * scale).roundToInt().coerceAtLeast(1),
-                (source.height * scale).roundToInt().coerceAtLeast(1), true)
-            if (small !== source) source.recycle()
-            return small
-        }
-
-        /** [source] scaled to cover [w]×[h], cut to it around the centre. */
-        private fun centerCrop(source: Bitmap, w: Int, h: Int): Bitmap {
-            val scale = maxOf(w / source.width.toFloat(), h / source.height.toFloat())
-            val cropW = (w / scale).roundToInt().coerceIn(1, source.width)
-            val cropH = (h / scale).roundToInt().coerceIn(1, source.height)
-            val cut = Bitmap.createBitmap(source, (source.width - cropW) / 2, (source.height - cropH) / 2, cropW, cropH)
-            return Bitmap.createScaledBitmap(cut, w, h, true).also { if (it !== cut && cut !== source) cut.recycle() }
-        }
-
-        private fun loadSystemWallpaper() {
-            if (systemLoading) return
-            systemLoading = true
-            systemExecutor.execute {
-                val bitmap = runCatching { readSystemWallpaper() }
-                    .onFailure { host.log("Plasma v2 system wallpaper unavailable: ${it.message}") }
-                    .getOrNull()
-                // The shell's main-thread handler: inside this View, `handler` would be View.getHandler(),
-                // which is null while the view is detached (e.g. while Plasma restarts).
-                this@CompositedWindowShell.handler.post {
-                    if (!running || !systemLoading || settings.wallpaper != "system") { bitmap?.recycle(); return@post }
-                    system = bitmap?.let(::fitted)
-                    invalidate()
-                }
-            }
-        }
-
-        /**
-         * The phone's home-screen wallpaper. Dextop itself may not read it (READ_WALLPAPER_INTERNAL),
-         * the shell may; a live wallpaper has no picture and leaves the plain background.
-         */
-        private fun readSystemWallpaper(): Bitmap? {
-            val service = host.privilegedService("wallpaper", "android.app.IWallpaperManager")
-            val method = service.javaClass.methods.firstOrNull { it.name == "getWallpaperWithFeature" }
-                ?: service.javaClass.methods.first { it.name == "getWallpaper" }
-            var strings = 0
-            var ints = 0
-            val userId = android.os.Process.myUserHandle().hashCode()
-            // (callingPkg, featureId, callback, which = FLAG_SYSTEM, outParams, userId, getCropped)
-            val args = method.parameterTypes.map { type ->
-                when (type) {
-                    String::class.java -> if (strings++ == 0) "com.android.shell" else null
-                    Int::class.javaPrimitiveType -> if (ints++ == 0) android.app.WallpaperManager.FLAG_SYSTEM else userId
-                    Boolean::class.javaPrimitiveType -> true
-                    android.os.Bundle::class.java -> android.os.Bundle()
-                    else -> null
-                }
-            }
-            val descriptor = method.invoke(service, *args.toTypedArray()) as? android.os.ParcelFileDescriptor ?: return null
-            return android.os.ParcelFileDescriptor.AutoCloseInputStream(descriptor).use(android.graphics.BitmapFactory::decodeStream)
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            val screens = outputs.ifEmpty { listOf(Rect(0, 0, width, height)) }
-            canvas.drawColor(if (settings.wallpaper == "system") 0xFF101418.toInt() else 0xFF000000.toInt())
-            // Rotating or changing resolution left a full-screen picture behind for every old size.
-            val sizes = screens.map { (it.width().coerceAtLeast(1).toLong() shl 32) or it.height().coerceAtLeast(1).toLong() }
-            bitmaps.keys.retainAll(sizes.toSet())
-            screens.forEach { output ->
-                val picture = picture(output.width().coerceAtLeast(1), output.height().coerceAtLeast(1)) ?: return@forEach
-                canvas.drawBitmap(picture, output.left.toFloat(), output.top.toFloat(), null)
-            }
-        }
-
-        /** A right-click gesture: its release must not reach the tap detector (which closed the menu). */
-        private var secondaryGesture = false
-
-        @SuppressLint("ClickableViewAccessibility")
-        override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.actionMasked == MotionEvent.ACTION_DOWN && event.isButtonPressed(MotionEvent.BUTTON_SECONDARY)) {
-                secondaryGesture = true
-                showDesktopMenu(event.rawX, event.rawY)
-                return true
-            }
-            if (secondaryGesture) {
-                if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) secondaryGesture = false
-                return true
-            }
-            return detector.onTouchEvent(event)
-        }
-    }
-
     private fun showDesktopMenu(rawX: Float, rawY: Float) {
         if (book) {
             val icons = BookStore.flag(service, BookStore.DESKTOP_ICONS, true)
@@ -4939,49 +4791,5 @@ internal abstract class CompositedWindowShell(
             MenuItem(t("nativePlasmaConfigureDesktop"), Glyph.WALLPAPER, separatorBefore = true) { openDesktopSettings() },
             MenuItem(t("nativePlasmaLeave"), Glyph.LOGOUT, separatorBefore = true) { leave(LeaveAction.SHOW_DIALOG) },
         ), rawX, rawY)
-    }
-
-    /** KWin quick-tile outline shown while dragging a window to a screen edge. */
-    private class SnapPreviewView(context: Context, private val paletteProvider: () -> PlasmaPalette) : View(context) {
-        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var target: RectF? = null
-        private val current = RectF()
-        private var animator: ValueAnimator? = null
-        private var alphaValue = 0f
-        private val density = resources.displayMetrics.density
-
-        fun show(next: RectF?) {
-            if (next == target || (next != null && target != null && next == target)) return
-            val from = RectF(current)
-            val fromAlpha = alphaValue
-            target = next
-            animator?.cancel()
-            if (next != null && fromAlpha == 0f) from.set(next.centerX(), next.centerY(), next.centerX(), next.centerY())
-            animator = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 200L
-                interpolator = PlasmaTheme.outCubic
-                addUpdateListener {
-                    val t = it.animatedValue as Float
-                    val to = next ?: from
-                    current.set(from.left + (to.left - from.left) * t, from.top + (to.top - from.top) * t,
-                        from.right + (to.right - from.right) * t, from.bottom + (to.bottom - from.bottom) * t)
-                    alphaValue = fromAlpha + ((if (next == null) 0f else 1f) - fromAlpha) * t
-                    invalidate()
-                }
-                start()
-            }
-        }
-
-        override fun onDraw(canvas: Canvas) {
-            if (alphaValue <= 0f) return
-            val palette = paletteProvider()
-            paint.style = Paint.Style.FILL
-            paint.color = PlasmaTheme.withAlpha(palette.accent, (0x40 * alphaValue).toInt())
-            canvas.drawRoundRect(current, 8 * density, 8 * density, paint)
-            paint.style = Paint.Style.STROKE
-            paint.strokeWidth = 2 * density
-            paint.color = PlasmaTheme.withAlpha(palette.accent, (0xDD * alphaValue).toInt())
-            canvas.drawRoundRect(current, 8 * density, 8 * density, paint)
-        }
     }
 }
