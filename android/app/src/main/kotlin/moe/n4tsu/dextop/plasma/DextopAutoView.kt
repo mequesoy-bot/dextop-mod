@@ -2200,8 +2200,6 @@ internal class DextopAutoView(context: Context, private val host: AutoUiHost) : 
             ?: candidates.minByOrNull { it.label.lowercase() }
     }
 
-    private fun resolveMaps() = resolve(host.applications().filter(::isMaps), MAPS_APPS)
-
     private fun resolveMusic(): PlasmaApp? {
         val apps = host.applications()
         media?.packageName?.let { name -> apps.firstOrNull { it.packageName == name }?.let { return it } }

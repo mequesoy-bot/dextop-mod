@@ -2,7 +2,6 @@ package moe.n4tsu.dextop.plasma
 
 import android.content.Context
 import android.util.Base64
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import org.json.JSONArray

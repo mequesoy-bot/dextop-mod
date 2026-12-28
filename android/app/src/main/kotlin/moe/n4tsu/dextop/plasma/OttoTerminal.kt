@@ -1,6 +1,5 @@
 package moe.n4tsu.dextop.plasma
 
-import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize

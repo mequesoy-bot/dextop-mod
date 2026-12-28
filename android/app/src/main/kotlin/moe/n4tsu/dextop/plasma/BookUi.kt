@@ -113,7 +113,9 @@ import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -217,6 +219,7 @@ internal class BookUi(
     private var tray by mutableStateOf(panel.tray())
     /** Bumped on every refresh: the desktop re-reads the app list (Linux apps arrive late). */
     private var appsTick by mutableIntStateOf(0)
+    private var knownApps: List<PlasmaApp> = emptyList()
     /** The files and folders of the Linux container's ~/Desktop (name to is-folder). */
     private val initialDesktopCache = BookStore.cachedLinuxDesktop(context)
         ?.takeIf { BookStore.flag(context, BookStore.LINUX_DESKTOP_FOLDER, false) }
@@ -358,7 +361,12 @@ internal class BookUi(
 
     fun refresh() {
         tasks = panel.panelEntries()
-        appsTick++
+        // The desktop icons are only rebuilt when the installed apps change, not on every focus or title change.
+        val installed = launcher.apps()
+        if (installed != knownApps) {
+            knownApps = installed
+            appsTick++
+        }
         tray = panel.tray()
         notifications = chrome.notifications()
         area = chrome.primaryArea()
@@ -667,7 +675,8 @@ internal class BookUi(
     @Composable
     private fun StatusBar() {
         if (!shown || windowsBar || ottoFull) return
-        val now = rememberNow()
+        // The bar shows no seconds: redraw it when the minute changes, not every second.
+        val now = rememberNow(60_000L)
         // Over the wallpaper: light text with a soft shadow.
         val style = MaterialTheme.typography.labelLarge.copy(color = Color.White,
             shadow = Shadow(Color(0x80000000), Offset(0f, 1f), 4f))
@@ -754,7 +763,8 @@ internal class BookUi(
 
     @Composable
     private fun SystemTray() {
-        val now = rememberNow()
+        // The bar shows no seconds: redraw it when the minute changes, not every second.
+        val now = rememberNow(60_000L)
         val colors = MaterialTheme.colorScheme
         val style = MaterialTheme.typography.labelMedium.copy(color = colors.onSurface)
         var clock = RectF()
@@ -1003,20 +1013,26 @@ internal class BookUi(
             launcher.dismissPopup()
             launcher.launch(app.packageName)
         }
-        val d = drag
-        val away = d != null && !launcherBounds.contains(d.x, d.y)
+        // Only changes when the pointer crosses the menu's edge, not on every move.
+        val away by remember {
+            androidx.compose.runtime.derivedStateOf { drag?.let { !launcherBounds.contains(it.x, it.y) } == true }
+        }
         val fade = animateFloatAsState(if (away) 0f else 1f, label = "launcher-fade")
         // The popup spans the screen; the launcher sits centred in it, expanded or not.
         BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         val availableWidth = (maxWidth - PANEL_SHADOW * 2).coerceAtLeast(0.dp)
         val targetWidth = if (expanded) minOf(820.dp, availableWidth)
             else minOf(470.dp, availableWidth * .82f)
-        val launcherWidth by animateDpAsState(targetWidth,
+        val launcherWidth = animateDpAsState(targetWidth,
             MaterialTheme.motionScheme.defaultSpatialSpec(), label = "launcher-width")
         Box(Modifier.padding(PANEL_SHADOW).graphicsLayer { alpha = fade.value.coerceIn(0f, 1f) }) {
             Surface(
                 onClick = {},
-                modifier = Modifier.width(launcherWidth).height(launcherHeightDp.dp - PANEL_SHADOW * 2)
+                modifier = Modifier.layout { measurable, constraints ->
+                        val width = constraints.constrainWidth(launcherWidth.value.roundToPx())
+                        val placed = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                        layout(placed.width, placed.height) { placed.place(0, 0) }
+                    }.height(launcherHeightDp.dp - PANEL_SHADOW * 2)
                     .onScreen { launcherBounds = it },
                 shape = RoundedCornerShape(28.dp),
                 color = colors.surfaceContainer,
@@ -1162,7 +1178,7 @@ internal class BookUi(
     @Composable
     private fun Desktop() {
         if (!shown) return
-        // Read again with the task list: Linux applications arrive after Android's.
+        // Read again when the apps change: Linux applications arrive after Android's.
         val colors = MaterialTheme.colorScheme
         val apps = remember(shortcuts, appsTick, linuxFiles) {
             launcher.apps().associateBy { it.packageName } + linuxFiles.associate { (name, folder) ->
@@ -1484,7 +1500,8 @@ internal class BookUi(
         val left = d.x - d.grab.x + cell / 2f
         val top = d.y - d.grab.y + cell / 2f
         val corner = cellAt(left, top)
-        return BookStore.freeSpot(GridSpot(corner.column, corner.row, columns, rows), BookStore.taken(context, except), gridColumns(), gridRows())
+        return BookStore.freeSpot(GridSpot(corner.column, corner.row, columns, rows), shortcuts.filter { it.packageName != except }.map { it.spot } +
+            widgets.filter { it.appWidgetId != except }.map { it.spot }, gridColumns(), gridRows())
     }
 
     private fun startDrag(item: BookDragItem, x: Float, y: Float, grab: Offset) {

@@ -102,7 +102,6 @@ internal class PlasmaPanelView(
     private val slots = ArrayList<Slot>()
     private val launcherGlyph = GlyphDrawable(Glyph.KDE_LAUNCHER, 0)
     private val trayGlyphs = HashMap<Glyph, GlyphDrawable>()
-    private val showDesktopGlyph = GlyphDrawable(Glyph.SHOW_DESKTOP, 0, 1.4f)
     private var hoveredSlot: Slot? = null
     private var pressedSlot: Slot? = null
     private val hoverFade = HashMap<Any, Float>()

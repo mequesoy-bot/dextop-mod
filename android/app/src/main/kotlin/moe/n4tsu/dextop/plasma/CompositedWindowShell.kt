@@ -10,8 +10,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
 import android.hardware.display.DisplayManager
@@ -32,7 +30,6 @@ import android.view.InputDevice
 import android.view.Surface
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.Toast
 import moe.n4tsu.dextop.DisplayEnvironmentSettings
 import moe.n4tsu.dextop.linux.LinuxContainerClient
 import moe.n4tsu.dextop.linux.LinuxAppContainers
