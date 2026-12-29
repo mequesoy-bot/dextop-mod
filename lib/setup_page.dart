@@ -490,12 +490,22 @@ class _DextopSetupPageState extends State<DextopSetupPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: const Image(
-                image: AssetImage('assets/dextop_icon.png'),
-                width: 112,
-                height: 112,
+            // The icon zooms in once, with a small overshoot at the end.
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutBack,
+              builder: (context, value, child) => Opacity(
+                opacity: value.clamp(0.0, 1.0),
+                child: Transform.scale(scale: 0.3 + 0.7 * value, child: child),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: const Image(
+                  image: AssetImage('assets/dextop_icon.png'),
+                  width: 112,
+                  height: 112,
+                ),
               ),
             ),
             const SizedBox(height: 30),

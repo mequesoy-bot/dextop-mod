@@ -86,10 +86,10 @@ internal abstract class CompositedWindowShell(
         private val BOOK_DECELERATE = android.view.animation.PathInterpolator(.05f, .7f, .1f, 1f)
         private val BOOK_ACCELERATE = android.view.animation.PathInterpolator(.3f, 0f, .8f, .15f)
         private const val PREFS = "dextop_plasma"
-        private const val POLL_INTERVAL_MS = 700L
+        private const val POLL_INTERVAL_MS = 500L
         /** A minimized window's scale at its taskbar icon. */
         private const val MINIMIZED_SCALE = .08f
-        private const val IDLE_POLL_INTERVAL_MS = 2_500L
+        private const val IDLE_POLL_INTERVAL_MS = 1_500L
         /** Unchanged polls (3 s at the full rate) before slowing down. */
         private const val QUIET_POLLS = 6
         private const val EMPTY_CLOSE_MS = 900L
@@ -1001,7 +1001,7 @@ internal abstract class CompositedWindowShell(
         window.view.scaleX = if (book) .92f else .86f
         window.view.scaleY = if (book) .92f else .86f
         window.view.animate().alpha(1f).scaleX(1f).scaleY(1f)
-            .setDuration(settings.duration(if (book) 320L else PlasmaTheme.LONG_MS + 60))
+            .setDuration(settings.duration(if (book) 220L else PlasmaTheme.LONG_MS + 60))
             .setInterpolator(if (book) BOOK_DECELERATE else PlasmaTheme.outCubic).start()
         activate(window)
         return window
@@ -1265,7 +1265,7 @@ internal abstract class CompositedWindowShell(
         }
         if (activeId == window.id) activeId = windows.filter { isShown(it) }.maxByOrNull { it.lastActivated }?.id ?: -1
         window.view.animate().alpha(0f).scaleX(if (book) .94f else .85f).scaleY(if (book) .94f else .85f)
-            .setDuration(settings.duration(if (book) 200L else PlasmaTheme.LONG_MS))
+            .setDuration(settings.duration(if (book) 150L else PlasmaTheme.LONG_MS))
             .setInterpolator(if (book) BOOK_ACCELERATE else PlasmaTheme.inCubic)
             .withEndAction { removeWindowView(window) }
             .start()
