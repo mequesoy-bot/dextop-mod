@@ -330,6 +330,25 @@ internal class BookUi(
         handler.post(poll)
         handler.post(linuxDesktopPoll)
         refresh()
+        // After the loading screen, so it does not compete with the start.
+        handler.postDelayed(::prewarm, 4_000L)
+    }
+
+    /**
+     * Builds the app menu and the tools panel once, under the wallpaper where they cannot be seen,
+     * so their code and icons are ready before the first real opening.
+     */
+    private fun prewarm() {
+        val parent = root ?: return
+        val hidden = compose {
+            Column {
+                Shadowed { ToolsPanel() }
+                Launcher()
+            }
+        }
+        hidden.alpha = 0f
+        parent.addView(hidden, 0, FrameLayout.LayoutParams(-1, -1))
+        handler.postDelayed({ parent.removeView(hidden) }, 700L)
     }
 
     /** On an extended desktop: the bars and the taskbar belong to [output] (the first screen). */
